@@ -25,6 +25,7 @@ export const plateBoundariesLayer: LayerPlugin = {
   id: 'plate-boundaries',
   title: '板块边界',
   defaultVisible: false,
+  color: '#9fb8cf',
   create() {
     const positions: number[] = []
     const colors: number[] = []

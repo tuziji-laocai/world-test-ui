@@ -6,7 +6,7 @@ export interface DetailsRow {
   value: string
 }
 
-export type DetailsKind = 'place' | 'measure' | 'tool'
+export type DetailsKind = 'place' | 'measure' | 'tool' | 'knowledge'
 
 export interface DetailsModel {
   title: string
@@ -15,11 +15,19 @@ export interface DetailsModel {
   note?: string
 }
 
+/** A clickable object on the globe, e.g. a knowledge entry. */
+export interface MapFeature {
+  id: string
+  lonLat: LonLat
+  details: DetailsModel
+}
+
 export interface PointerSample {
   /** Client coordinates relative to the canvas. */
   x: number
   y: number
   lonLat: LonLat | null
+  feature?: MapFeature
 }
 
 /** The surface a tool plugin is allowed to touch. */
@@ -57,6 +65,8 @@ export interface ToolPlugin {
 
 export interface LayerInstance {
   object: THREE.Object3D
+  /** Objects the host should raycast for clickable features. */
+  pickables?: THREE.Object3D[]
   dispose?(): void
 }
 
@@ -64,5 +74,7 @@ export interface LayerPlugin {
   id: string
   title: string
   defaultVisible?: boolean
+  /** Optional swatch colour shown in the layer panel. */
+  color?: string
   create(): LayerInstance
 }

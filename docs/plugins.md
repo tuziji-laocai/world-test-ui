@@ -114,9 +114,17 @@ setup({ ui }) {
 
 两者都返回 disposer，便于将来热替换时清理。
 
-## 数据插件
+## 数据包
 
-v0.2 之后，知识条目会以 `data/knowledge/*.json` 的形式被一个 loader 插件读取并注册为图层；格式见 [data-format.md](data-format.md)。在 loader 就绪前，新增数据请先按该格式提交。
+`data/knowledge/*.json` 由 `src/plugins/knowledge.plugin.ts` 自动发现：每个数据集的**一级分类**变成一个图层，颜色按分类固定（自然地理、人文地理、地勘、海洋地理等），没有点位条目的分类不会出现。
+
+```bash
+pnpm new:plugin knowledge my-topic
+```
+
+生成 `data/knowledge/my-topic.json`，dev 下刷新页面后「图层」面板里就会出现「未分类」（模板分类），改成你的分类即可；生产构建会自动包含该文件。格式见 [data-format.md](data-format.md)。`APP_CONFIG.showKnowledgeLayers = false` 可整体关闭。
+
+点位可点击：宿主用 `pickables` 命中对象，详情卡显示名称、分类、坐标、简介与来源。
 
 ## 测试与隔离
 

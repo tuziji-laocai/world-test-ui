@@ -8,6 +8,9 @@
 - Built-ins migrated to plugins; `main.ts` no longer registers tools, layers or viewpoints.
 - UI slots (`addStageOverlay`, `addHeaderAction`) for plugin contributions.
 - Copyable templates and `pnpm new:plugin` generator for tool/layer/viewpoint/blank plugins.
+- Knowledge data packs: JSON files in `data/knowledge/` are auto-discovered, each top-level category becomes a layer, and points are clickable with details.
+- Unified layer panel replacing footer checkboxes, with swatches and a layer count.
+- `pnpm new:plugin knowledge <name>` data-pack template.
 
 - PB2002 plate boundary layer with subduction zones highlighted, toggled from the footer.
 - Layer toggles are now generated from the registered layers, with a legend for boundaries.

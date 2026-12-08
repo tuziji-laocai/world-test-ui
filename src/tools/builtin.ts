@@ -15,7 +15,7 @@ export const selectTool: ToolPlugin = {
   onPointerUp(sample, host) {
     if (!sample.lonLat) return
     host.setSelection(sample.lonLat)
-    host.showDetails(host.describePlace(sample.lonLat))
+    host.showDetails(sample.feature?.details ?? host.describePlace(sample.lonLat))
   },
 }
 
@@ -27,6 +27,6 @@ export const queryTool: ToolPlugin = {
   onPointerUp(sample, host) {
     if (!sample.lonLat) return
     host.setSelection(null)
-    host.showDetails(host.describePlace(sample.lonLat))
+    host.showDetails(sample.feature?.details ?? host.describePlace(sample.lonLat))
   },
 }

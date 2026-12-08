@@ -15,6 +15,7 @@ import type {
   DetailsModel,
   LayerInstance,
   LayerPlugin,
+  MapFeature,
   PointerSample,
   ToolHost,
   ToolPlugin,
@@ -57,6 +58,7 @@ export class GlobeApp {
     string,
     { plugin: LayerPlugin; instance: LayerInstance; visible: boolean }
   >()
+  private pickables: THREE.Object3D[] = []
   private readonly viewpoints = new Map<string, ViewpointPack>()
   private readonly host: ToolHost
   private readonly pointers = new Map<number, { x: number; y: number }>()
@@ -206,13 +208,15 @@ export class GlobeApp {
     instance.object.visible = visible
     this.globeGroup.add(instance.object)
     this.layers.set(layer.id, { plugin: layer, instance, visible })
+    if (instance.pickables) this.pickables.push(...instance.pickables)
   }
 
-  listLayers(): Array<{ id: string; title: string; visible: boolean }> {
+  listLayers(): Array<{ id: string; title: string; visible: boolean; color?: string }> {
     return [...this.layers.values()].map(({ plugin, visible }) => ({
       id: plugin.id,
       title: plugin.title,
       visible,
+      color: plugin.color,
     }))
   }
 
@@ -266,6 +270,13 @@ export class GlobeApp {
   }
 
   pick(clientX: number, clientY: number): LonLat | null {
+    return this.pickAt(clientX, clientY)?.lonLat ?? null
+  }
+
+  private pickAt(
+    clientX: number,
+    clientY: number,
+  ): { lonLat: LonLat; feature?: MapFeature } | null {
     const rect = this.canvas.getBoundingClientRect()
     if (rect.width === 0 || rect.height === 0) return null
     const ndc = new THREE.Vector2(
@@ -273,11 +284,37 @@ export class GlobeApp {
       -((clientY - rect.top) / rect.height) * 2 + 1,
     )
     this.raycaster.setFromCamera(ndc, this.camera)
-    const hit = this.raycaster.intersectObject(this.frontMesh, false)[0]
-    if (!hit?.uv) return null
+
+    const featureHit =
+      this.pickables.length > 0 ? this.raycaster.intersectObjects(this.pickables, false)[0] : undefined
+    const sphereHit = this.raycaster.intersectObject(this.frontMesh, false)[0]
+
+    if (featureHit && (!sphereHit || featureHit.distance < sphereHit.distance)) {
+      const feature = featureHit.object.userData.feature as MapFeature | undefined
+      if (feature) return { lonLat: feature.lonLat, feature }
+    }
+    if (!sphereHit?.uv) return null
     return {
-      lon: hit.uv.x * 360 - 180,
-      lat: hit.uv.y * 180 - 90,
+      lonLat: { lon: sphereHit.uv.x * 360 - 180, lat: sphereHit.uv.y * 180 - 90 },
+    }
+  }
+
+  /** Project a lon/lat to canvas client coordinates; used by labels and tests. */
+  project(point: LonLat): { x: number; y: number; visible: boolean } {
+    const local = lonLatToVec3(point, 1.01)
+    const world = new THREE.Vector3(local.x, local.y, local.z).applyQuaternion(
+      this.globeGroup.quaternion,
+    )
+    const normal = world.clone().normalize()
+    const toCamera = this.camera.position.clone().sub(world).normalize()
+    const visible = normal.dot(toCamera) > 0.02
+    this.camera.updateMatrixWorld()
+    const ndc = world.clone().project(this.camera)
+    const rect = this.canvas.getBoundingClientRect()
+    return {
+      x: rect.left + (ndc.x * 0.5 + 0.5) * rect.width,
+      y: rect.top + (-ndc.y * 0.5 + 0.5) * rect.height,
+      visible,
     }
   }
 
@@ -342,6 +379,7 @@ export class GlobeApp {
       layer.instance.dispose?.()
     }
     this.layers.clear()
+    this.pickables = []
     this.tools.clear()
     this.viewpoints.clear()
     this.events.clear()
@@ -531,8 +569,8 @@ export class GlobeApp {
       return
     }
 
-    const point = this.pick(event.clientX, event.clientY)
-    this.events.emit('hover', { point })
+    const hit = this.pickAt(event.clientX, event.clientY)
+    this.events.emit('hover', { point: hit?.lonLat ?? null, feature: hit?.feature })
   }
 
   private readonly onPointerUp = (event: PointerEvent): void => {
@@ -542,10 +580,12 @@ export class GlobeApp {
     const clicked = !this.drag.moved
     this.drag.active = false
     if (!clicked) return
+    const hit = this.pickAt(event.clientX, event.clientY)
     const sample: PointerSample = {
       x: event.clientX,
       y: event.clientY,
-      lonLat: this.pick(event.clientX, event.clientY),
+      lonLat: hit?.lonLat ?? null,
+      feature: hit?.feature,
     }
     this.activeTool?.onPointerUp?.(sample, this.host)
   }

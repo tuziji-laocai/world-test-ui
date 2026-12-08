@@ -15,13 +15,15 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const prefixes = { tool: 'tool', layer: 'layer', viewpoint: 'viewpoint', blank: 'local' }
+const pluginPrefixes = { tool: 'tool', layer: 'layer', viewpoint: 'viewpoint', blank: 'local' }
+const kinds = { ...pluginPrefixes, knowledge: 'knowledge' }
 
 const [kind, ...rest] = process.argv.slice(2)
 const rawName = rest.join(' ').trim()
-if (!prefixes[kind] || !rawName) {
-  console.error('用法: pnpm new:plugin <tool|layer|viewpoint|blank> <英文名>')
+if (!kinds[kind] || !rawName) {
+  console.error('用法: pnpm new:plugin <tool|layer|viewpoint|blank|knowledge> <英文名>')
   console.error('示例: pnpm new:plugin tool aurora')
+  console.error('      pnpm new:plugin knowledge my-topic')
   process.exit(1)
 }
 
@@ -34,18 +36,28 @@ if (!slug) {
   process.exit(1)
 }
 
-const template = path.join(root, 'templates', kind, 'example.plugin.ts')
-const target = path.join(root, 'src', 'plugins', `${slug}.plugin.ts`)
+const isData = kind === 'knowledge'
+const template = path.join(root, 'templates', kind, isData ? 'example.json' : 'example.plugin.ts')
+const target = isData
+  ? path.join(root, 'data', 'knowledge', `${slug}.json`)
+  : path.join(root, 'src', 'plugins', `${slug}.plugin.ts`)
 if (existsSync(target)) {
   console.error(`已存在: ${path.relative(root, target)}`)
   process.exit(1)
 }
 
-const id = `${prefixes[kind]}.${slug}`
+const id = isData ? slug : `${pluginPrefixes[kind]}.${slug}`
 const source = await readFile(template, 'utf8')
-const output = source.replaceAll('__ID__', id).replaceAll('__NAME__', rawName)
+const output = source
+  .replaceAll('__SLUG__', slug)
+  .replaceAll('__ID__', id)
+  .replaceAll('__NAME__', rawName)
 await writeFile(target, output)
 
 console.log(`已创建 ${path.relative(root, target)}`)
-console.log(`插件 id: ${id}`)
-console.log('下一步: pnpm dev；文件会被 src/plugins/index.ts 自动发现，不需要改 main.ts。')
+if (isData) {
+  console.log('分类会由 knowledge.plugin 自动注册为图层，刷新后出现在「图层」面板。')
+} else {
+  console.log(`插件 id: ${id}`)
+  console.log('下一步: pnpm dev；文件会被 src/plugins/index.ts 自动发现，不需要改 main.ts。')
+}

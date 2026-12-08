@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "__SLUG__-example",
+      "name": "__NAME__ 示例",
+      "categoryPath": ["未分类"],
+      "location": { "lon": 0, "lat": 0 },
+      "summary": "替换为这一条目的一句话简介。",
+      "source": "替换为可核查来源与获取日期"
+    }
+  ]
+}

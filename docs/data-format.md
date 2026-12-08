@@ -57,7 +57,8 @@
 }
 ```
 
-- `categoryPath` 一级为分类（自然地理 / 人文地理 / 地勘 / 海洋地理 / 环境与灾害 / 天文地理），二级可自由扩展。
+- `categoryPath` 一级为分类（自然地理 / 人文地理 / 地勘 / 海洋地理 / 环境与灾害 / 天文地理），二级可自由扩展。一级分类会自动变成一个图层，颜色见 `src/knowledge/loader.ts`。
+- 文件放在 `data/knowledge/*.json` 即被自动发现；`pnpm new:plugin knowledge <name>` 可生成模板。
 - `source` 必填；没有可核查来源的条目不应合并。
 - `location` 可选；区域类条目后续会引入几何字段（v0.2）。
 

@@ -1,5 +1,5 @@
 import type { LonLat } from './geo'
-import type { DetailsModel } from './types'
+import type { DetailsModel, MapFeature } from './types'
 
 export interface GlobeEvents {
   'tool:change': { id: string }
@@ -8,7 +8,7 @@ export interface GlobeEvents {
   'details:change': { details: DetailsModel | null }
   'data:change': { reason: string }
   'status': { text: string }
-  'hover': { point: LonLat | null }
+  'hover': { point: LonLat | null; feature?: MapFeature }
 }
 
 type AnyHandler = (payload: never) => void

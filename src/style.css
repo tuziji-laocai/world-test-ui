@@ -380,6 +380,7 @@ body {
   color: var(--muted);
   font-size: 11px;
   line-height: 1.6;
+  white-space: pre-line;
 }
 
 /* ---------------------------------------------------------------- footer */
@@ -409,26 +410,94 @@ body {
   white-space: nowrap;
 }
 
-.layer-toggles {
+.layers-btn {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 14px;
+  gap: 7px;
   margin-left: auto;
+  padding: 4px 10px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: rgba(120, 180, 255, 0.06);
+  color: var(--text);
+  font-size: 11px;
+  cursor: pointer;
 }
 
-.layer-toggle {
+.layers-btn:hover {
+  background: rgba(120, 180, 255, 0.12);
+}
+
+.layers-count {
+  min-width: 16px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(111, 194, 255, 0.18);
+  color: var(--accent);
+  font-size: 10px;
+  text-align: center;
+}
+
+.layers-panel {
+  position: fixed;
+  right: 18px;
+  bottom: 50px;
+  z-index: 25;
+  width: 260px;
+  max-height: 52vh;
+  padding: 12px;
+  overflow: auto;
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  background: rgba(10, 17, 27, 0.94);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(16px);
+}
+
+.layers-head {
   display: flex;
   align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  white-space: nowrap;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
-.layer-toggle input {
+.layers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.layer-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.layer-item:hover {
+  background: rgba(120, 180, 255, 0.08);
+}
+
+.layer-item input {
   width: 13px;
   height: 13px;
   accent-color: #5fb7ff;
+}
+
+.layer-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.08);
 }
 
 .source {
@@ -551,6 +620,13 @@ body {
     gap: 10px;
     padding: 6px 9px;
     font-size: 10px;
+  }
+
+  .layers-panel {
+    right: 12px;
+    left: 12px;
+    bottom: 110px;
+    width: auto;
   }
 
   .notice {

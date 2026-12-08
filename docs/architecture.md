@@ -16,7 +16,7 @@ terra-shell/
 │  ├─ plugins/         # 自动发现的 *.plugin.ts（内置、测距、板块边界）
 │  ├─ layers/          # graticule.ts、plateBoundaries.ts
 │  ├─ tools/           # builtin.ts、measure.ts
-│  ├─ knowledge/       # 知识条目类型与校验
+│  ├─ knowledge/       # 知识类型、校验、数据包 loader
 │  ├─ viewpoints/      # 示意视角包
 │  ├─ ui/              # 布局、工具栏、详情卡、插件 UI 插槽
 │  └─ main.ts          # 启动、加载插件、绑定 UI
@@ -40,7 +40,7 @@ terra-shell/
 src/plugins/*.plugin.ts
         │ import.meta.glob(eager)
         ▼
-  src/plugins/index.ts ── validatePluginSet() ── sortPlugins(order, id)
+  src/plugins/index.ts ── validatePlugin() + dedupe ── sortPlugins(order, id)
         │
         ▼
   main.ts: plugin.setup({ app, ui })   // try/catch per plugin
@@ -56,10 +56,12 @@ src/plugins/*.plugin.ts
 ## 数据流
 
 ```
-pointer → GlobeApp → 拖拽轨道 / 命中 uv
-                    ├─ hover → events('hover') → 状态栏
+pointer → GlobeApp → 拖拽轨道 / 射线命中
+                    ├─ pickAt(): pickables（知识点）优先，其次球面 uv
+                    ├─ hover → events('hover', point, feature) → 状态栏
                     └─ click → activeTool.onPointerUp(sample, host)
-                                 ├─ host.describePlace → 详情卡
+                                 ├─ sample.feature.details → 详情卡
+                                 ├─ host.describePlace → 无 feature 时按壳类型
                                  ├─ host.setSelection → 标记
                                  └─ host.addOverlay → 工具覆盖层
 ```

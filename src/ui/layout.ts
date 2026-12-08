@@ -8,7 +8,11 @@ export interface LayoutRefs {
   infoClose: HTMLButtonElement
   toolHint: HTMLElement
   coordReadout: HTMLElement
-  layerToggles: HTMLElement
+  layersButton: HTMLButtonElement
+  layersPanel: HTMLElement
+  layersList: HTMLElement
+  layersCount: HTMLElement
+  layersClose: HTMLButtonElement
   legend: HTMLElement
   topbarActions: HTMLElement
   dataBadge: HTMLElement
@@ -64,9 +68,20 @@ export function createLayout(root: HTMLElement): LayoutRefs {
       <footer class="statusbar">
         <span class="status-hint" id="tool-hint"></span>
         <span class="coord" id="coord-readout"></span>
-        <div class="layer-toggles" id="layer-toggles"></div>
+        <button class="layers-btn" id="layers-btn" type="button" aria-expanded="false" aria-controls="layers-panel">
+          <span>图层</span>
+          <span class="layers-count" id="layers-count">0</span>
+        </button>
         <span class="source" id="source-note"></span>
       </footer>
+
+      <div class="layers-panel" id="layers-panel" hidden>
+        <div class="layers-head">
+          <span>图层</span>
+          <button class="icon-btn" id="layers-close" type="button" aria-label="关闭图层面板">×</button>
+        </div>
+        <div class="layers-list" id="layers-list"></div>
+      </div>
 
       <div class="notice" id="notice" hidden>
         <span id="notice-text"></span>
@@ -85,7 +100,11 @@ export function createLayout(root: HTMLElement): LayoutRefs {
     infoClose: must(root, '#info-close'),
     toolHint: must(root, '#tool-hint'),
     coordReadout: must(root, '#coord-readout'),
-    layerToggles: must(root, '#layer-toggles'),
+    layersButton: must(root, '#layers-btn'),
+    layersPanel: must(root, '#layers-panel'),
+    layersList: must(root, '#layers-list'),
+    layersCount: must(root, '#layers-count'),
+    layersClose: must(root, '#layers-close'),
     legend: must(root, '#legend'),
     topbarActions: must(root, '.topbar-right'),
     dataBadge: must(root, '#data-badge'),

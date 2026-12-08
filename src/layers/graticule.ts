@@ -6,6 +6,7 @@ export const graticuleLayer: LayerPlugin = {
   id: 'graticule',
   title: '经纬网',
   defaultVisible: true,
+  color: '#6fc2ff',
   create() {
     const positions: number[] = []
     const radius = 1.003

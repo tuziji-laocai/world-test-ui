@@ -24,11 +24,12 @@ function showFatal(
   refs.stage.append(box)
 }
 
-function renderLayerToggles(refs: LayoutRefs, app: GlobeApp): void {
+function renderLayerPanel(refs: LayoutRefs, app: GlobeApp): void {
   const layers = app.listLayers()
+  refs.layersCount.textContent = String(layers.length)
   const items = layers.map((layer) => {
-    const label = document.createElement('label')
-    label.className = 'layer-toggle'
+    const item = document.createElement('label')
+    item.className = 'layer-item'
     const input = document.createElement('input')
     input.type = 'checkbox'
     input.checked = layer.visible
@@ -36,13 +37,21 @@ function renderLayerToggles(refs: LayoutRefs, app: GlobeApp): void {
       app.setLayerVisible(layer.id, input.checked)
       syncLegend(refs, app)
     })
+    const dot = document.createElement('span')
+    dot.className = 'layer-dot'
+    dot.style.background = layer.color ?? '#9fb8cf'
     const text = document.createElement('span')
     text.textContent = layer.title
-    label.append(input, text)
-    return label
+    item.append(input, dot, text)
+    return item
   })
-  refs.layerToggles.replaceChildren(...items)
+  refs.layersList.replaceChildren(...items)
   syncLegend(refs, app)
+}
+
+function setLayersOpen(refs: LayoutRefs, open: boolean): void {
+  refs.layersPanel.hidden = !open
+  refs.layersButton.setAttribute('aria-expanded', String(open))
 }
 
 function syncLegend(refs: LayoutRefs, app: GlobeApp): void {
@@ -114,10 +123,14 @@ function boot(): void {
     return
   }
 
+  if (import.meta.env.DEV) {
+    ;(window as unknown as { __TERRASHELL__?: GlobeApp }).__TERRASHELL__ = app
+  }
+
   const tools = app.listTools()
   renderToolbar(refs.toolbar, tools, app.getActiveToolId(), (id) => app.setTool(id))
   refs.toolHint.textContent = tools.find((tool) => tool.id === app.getActiveToolId())?.hint ?? ''
-  renderLayerToggles(refs, app)
+  renderLayerPanel(refs, app)
   syncViewpoint(refs, app)
   syncNotice(refs, app)
 
@@ -126,13 +139,17 @@ function boot(): void {
     refs.toolHint.textContent = app.listTools().find((tool) => tool.id === id)?.hint ?? ''
   })
   app.events.on('details:change', ({ details }) => renderDetails(refs, details))
-  app.events.on('hover', ({ point }) => {
+  app.events.on('hover', ({ point, feature }) => {
     if (!point) {
       refs.coordReadout.textContent = ''
       return
     }
-    const crust = app.land.isLand(point.lon, point.lat) ? '陆壳' : '洋壳'
-    refs.coordReadout.textContent = `${formatLonLat(point)} · ${crust}`
+    const label = feature
+      ? feature.details.title
+      : app.land.isLand(point.lon, point.lat)
+        ? '陆壳'
+        : '洋壳'
+    refs.coordReadout.textContent = `${formatLonLat(point)} · ${label}`
   })
   app.events.on('viewpoint:change', () => syncViewpoint(refs, app))
   app.events.on('data:change', () => syncNotice(refs, app))
@@ -144,11 +161,28 @@ function boot(): void {
   refs.noticeClose.addEventListener('click', () => {
     refs.notice.hidden = true
   })
+  refs.layersButton.addEventListener('click', () => {
+    setLayersOpen(refs, refs.layersPanel.hidden !== false)
+  })
+  refs.layersClose.addEventListener('click', () => {
+    setLayersOpen(refs, false)
+  })
+  document.addEventListener('pointerdown', (event) => {
+    if (refs.layersPanel.hidden) return
+    const target = event.target
+    if (!(target instanceof Node)) return
+    if (refs.layersPanel.contains(target) || refs.layersButton.contains(target)) return
+    setLayersOpen(refs, false)
+  })
 
   window.addEventListener('keydown', (event) => {
     const target = event.target
     if (target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return
     if (event.key === 'Escape') {
+      if (!refs.layersPanel.hidden) {
+        setLayersOpen(refs, false)
+        return
+      }
       app.clearDetails()
       app.setSelection(null)
       return

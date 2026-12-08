@@ -3,6 +3,8 @@ export const APP_CONFIG = {
   viewpointId: 'schematic',
   /** Register the measurement tool to demonstrate the plugin surface. */
   showMeasureDemo: true,
+  /** Load data/knowledge/*.json and turn each top-level category into a layer. */
+  showKnowledgeLayers: true,
   /**
    * Optional maintainer-authored notice. It is shown when boundary/viewpoint
    * data changes; empty means no notice. Official deployments must attach

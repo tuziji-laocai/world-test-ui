@@ -9,6 +9,7 @@ pnpm new:plugin tool aurora          # 一个工具
 pnpm new:plugin layer shipping       # 一个图层
 pnpm new:plugin viewpoint my-map     # 一个视角包
 pnpm new:plugin blank scratch        # 空插件
+pnpm new:plugin knowledge my-topic   # 知识数据包（JSON）
 ```
 
 生成器把模板复制到 `src/plugins/<name>.plugin.ts`，替换 `__ID__` / `__NAME__`。
@@ -21,10 +22,11 @@ templates/
 ├─ tool/example.plugin.ts
 ├─ layer/example.plugin.ts
 ├─ viewpoint/example.plugin.ts
-└─ blank/example.plugin.ts
+├─ blank/example.plugin.ts
+└─ knowledge/example.json
 ```
 
-模板本身不参与编译；生成后才会进入 `src/` 并接受类型检查。
+模板本身不参与编译；生成的 TS 文件进入 `src/` 并接受类型检查，知识数据包进入 `data/knowledge/`，dev 下刷新后自动出现分类图层；生产构建会自动包含。
 
 ## 约定
 
