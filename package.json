@@ -22,7 +22,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "new:plugin": "node scripts/new-plugin.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"

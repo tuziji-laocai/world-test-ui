@@ -3,22 +3,25 @@
 ## 目录
 
 ```
-src/
-├─ core/
-│  ├─ app.ts        # 场景、相机、轨道、拾取、工具/图层/视角注册表
-│  ├─ geo.ts        # 球面几何、陆地掩膜（无框架依赖）
-│  ├─ texture.ts    # 陆壳/洋壳纹理（Canvas 2D）
-│  ├─ events.ts     # 类型化事件总线
-│  ├─ types.ts      # ToolPlugin / LayerPlugin / ToolHost
-│  └─ viewpoint.ts  # 视角包与校验
-├─ layers/graticule.ts
-├─ layers/plateBoundaries.ts
-├─ tools/builtin.ts # 移动 / 选择 / 查询
-├─ tools/measure.ts # 测距插件示例
-├─ knowledge/       # 知识条目类型与校验
-├─ viewpoints/      # 示意视角包
-├─ ui/              # 工具栏、详情卡、布局（可整体替换）
-└─ main.ts          # 组装
+terra-shell/
+├─ src/
+│  ├─ core/
+│  │  ├─ app.ts        # 场景、相机、轨道、拾取、工具/图层/视角注册表
+│  │  ├─ plugin.ts     # 插件契约、校验、排序
+│  │  ├─ geo.ts        # 球面几何、陆地掩膜（无框架依赖）
+│  │  ├─ texture.ts    # 陆壳/洋壳纹理（Canvas 2D）
+│  │  ├─ events.ts     # 类型化事件总线
+│  │  ├─ types.ts      # ToolPlugin / LayerPlugin / ToolHost
+│  │  └─ viewpoint.ts  # 视角包与校验
+│  ├─ plugins/         # 自动发现的 *.plugin.ts（内置、测距、板块边界）
+│  ├─ layers/          # graticule.ts、plateBoundaries.ts
+│  ├─ tools/           # builtin.ts、measure.ts
+│  ├─ knowledge/       # 知识条目类型与校验
+│  ├─ viewpoints/      # 示意视角包
+│  ├─ ui/              # 布局、工具栏、详情卡、插件 UI 插槽
+│  └─ main.ts          # 启动、加载插件、绑定 UI
+├─ templates/          # 工具/图层/视角/空白插件模板
+└─ scripts/new-plugin.mjs
 ```
 
 ## 渲染
@@ -30,6 +33,25 @@ src/
 - 正面写入深度后，经纬网、选中标记、测距弧线用更高的 `renderOrder` 绘制，并靠深度测试在转到背面时自动隐藏。
 - 相机距离由容器宽高比计算：`fitDistance = 1 / sin(limitingFov × 0.4)`，竖屏自动拉远。
 - 拾取使用 `Raycaster` 命中正面网格，取交点的 `uv` 反算经纬度；壳类型由 `LandIndex.isLand` 判定。
+
+## 插件加载
+
+```
+src/plugins/*.plugin.ts
+        │ import.meta.glob(eager)
+        ▼
+  src/plugins/index.ts ── validatePluginSet() ── sortPlugins(order, id)
+        │
+        ▼
+  main.ts: plugin.setup({ app, ui })   // try/catch per plugin
+        │
+        ├─ app.registerTool / registerLayer / registerViewpoint
+        └─ ui.addStageOverlay / addHeaderAction
+```
+
+- `main.ts` 不包含任何具体工具/图层/视角的注册。
+- `templates/` 与 `scripts/new-plugin.mjs` 提供脚手架；生成的插件文件自动被发现。
+- 单个插件抛错只记录日志，不阻断其它插件。
 
 ## 数据流
 
@@ -43,6 +65,20 @@ pointer → GlobeApp → 拖拽轨道 / 命中 uv
 ```
 
 ## 扩展点
+
+### 插件契约
+
+```ts
+interface TerraPlugin {
+  id: string
+  name: string
+  apiVersion: 1
+  order?: number
+  setup(context: { app: GlobeApp; ui: UiHost }): void
+}
+```
+
+细节见 [plugins.md](plugins.md)。
 
 ### ToolPlugin
 

@@ -257,6 +257,16 @@ body {
   background: #ff8a5c;
 }
 
+.stage-overlay {
+  position: absolute;
+  z-index: 8;
+}
+
+.header-action {
+  display: flex;
+  align-items: center;
+}
+
 .fatal {
   position: absolute;
   top: 50%;

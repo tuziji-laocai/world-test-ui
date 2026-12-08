@@ -50,27 +50,25 @@ pnpm build      # 静态产物到 dist/
 
 ## 扩展点
 
-```ts
-import type { ToolPlugin } from './src/core/types'
+- `ToolPlugin`：指针状态机 + 覆盖层，读写选择、详情卡与状态栏。
+- `LayerPlugin`：返回一个 `THREE.Object3D` 图层，默认可见性与释放由宿主处理。
+- `ViewpointPack`：来源、免责声明、审图号与提示文案；`official` 缺审图号会直接报错。
+- `UiHost`：`addStageOverlay` / `addHeaderAction` 两个插槽。
 
-const hello: ToolPlugin = {
-  id: 'hello',
-  title: '示例',
-  hint: '点击任意位置查看坐标',
-  cursor: 'crosshair',
-  onPointerUp(sample, host) {
-    if (!sample.lonLat) return
-    host.showDetails(host.describePlace(sample.lonLat))
-  },
-}
+所有贡献都从 `src/plugins/*.plugin.ts` 注册，接口与示例见 [docs/plugins.md](docs/plugins.md)。
 
-app.registerTool(hello)
+## 插件与模板
+
+新增工具、图层、视角或 UI 元素，只需要在 `src/plugins/` 放一个 `*.plugin.ts`：Vite 会自动发现，`main.ts` 不用改。
+
+```bash
+pnpm new:plugin tool aurora          # 生成一个工具
+pnpm new:plugin layer shipping       # 生成一个图层
+pnpm new:plugin viewpoint my-map     # 生成一个视角包
+pnpm new:plugin blank scratch        # 空插件
 ```
 
-- `LayerPlugin`：注册一个 `THREE.Object3D` 图层（经纬网即示例）。
-- `ToolPlugin`：指针状态机 + 覆盖层，可读写选择、详情卡与状态栏。
-- `ViewpointPack`：数据来源、免责声明、审图号与提示文案；`official` 必须有审图号，否则注册报错。
-- 详细接口见 [docs/architecture.md](docs/architecture.md)。
+插件按 `order` 排序加载，单个插件失败不会影响其它插件。模板在 `templates/`，完整接口见 [docs/plugins.md](docs/plugins.md)。
 
 ## 数据与合规
 

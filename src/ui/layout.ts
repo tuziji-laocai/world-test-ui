@@ -10,6 +10,7 @@ export interface LayoutRefs {
   coordReadout: HTMLElement
   layerToggles: HTMLElement
   legend: HTMLElement
+  topbarActions: HTMLElement
   dataBadge: HTMLElement
   sourceNote: HTMLElement
   notice: HTMLElement
@@ -86,6 +87,7 @@ export function createLayout(root: HTMLElement): LayoutRefs {
     coordReadout: must(root, '#coord-readout'),
     layerToggles: must(root, '#layer-toggles'),
     legend: must(root, '#legend'),
+    topbarActions: must(root, '.topbar-right'),
     dataBadge: must(root, '#data-badge'),
     sourceNote: must(root, '#source-note'),
     notice: must(root, '#notice'),

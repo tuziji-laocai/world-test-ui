@@ -4,6 +4,11 @@
 
 ### Added
 
+- Plugin contract with auto-discovery (`src/plugins/*.plugin.ts`), ordering, validation and per-plugin failure isolation.
+- Built-ins migrated to plugins; `main.ts` no longer registers tools, layers or viewpoints.
+- UI slots (`addStageOverlay`, `addHeaderAction`) for plugin contributions.
+- Copyable templates and `pnpm new:plugin` generator for tool/layer/viewpoint/blank plugins.
+
 - PB2002 plate boundary layer with subduction zones highlighted, toggled from the footer.
 - Layer toggles are now generated from the registered layers, with a legend for boundaries.
 - PB2002 provenance, ODC-BY attribution and a third-party notice.
