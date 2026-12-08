@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- PB2002 plate boundary layer with subduction zones highlighted, toggled from the footer.
+- Layer toggles are now generated from the registered layers, with a legend for boundaries.
+- PB2002 provenance, ODC-BY attribution and a third-party notice.
+
 ## [0.1.0] - 2026-12-08
 
 ### Added

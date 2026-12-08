@@ -4,6 +4,7 @@ import { APP_CONFIG } from './config'
 import { GlobeApp } from './core/app'
 import { formatLonLat, type LandFile } from './core/geo'
 import { graticuleLayer } from './layers/graticule'
+import { plateBoundariesLayer } from './layers/plateBoundaries'
 import { createMeasureTool } from './tools/measure'
 import { moveTool, queryTool, selectTool } from './tools/builtin'
 import { renderDetails } from './ui/details'
@@ -37,6 +38,32 @@ function syncNotice(refs: LayoutRefs, app: GlobeApp): void {
   refs.notice.hidden = false
 }
 
+function renderLayerToggles(refs: LayoutRefs, app: GlobeApp): void {
+  const layers = app.listLayers()
+  const items = layers.map((layer) => {
+    const label = document.createElement('label')
+    label.className = 'layer-toggle'
+    const input = document.createElement('input')
+    input.type = 'checkbox'
+    input.checked = layer.visible
+    input.addEventListener('change', () => {
+      app.setLayerVisible(layer.id, input.checked)
+      syncLegend(refs, app)
+    })
+    const text = document.createElement('span')
+    text.textContent = layer.title
+    label.append(input, text)
+    return label
+  })
+  refs.layerToggles.replaceChildren(...items)
+  syncLegend(refs, app)
+}
+
+function syncLegend(refs: LayoutRefs, app: GlobeApp): void {
+  const plate = app.listLayers().find((layer) => layer.id === 'plate-boundaries')
+  refs.legend.hidden = !plate?.visible
+}
+
 function boot(): void {
   const root = document.querySelector<HTMLDivElement>('#app')
   if (!root) throw new Error('#app is missing')
@@ -52,6 +79,7 @@ function boot(): void {
   }
 
   app.registerLayer(graticuleLayer)
+  app.registerLayer(plateBoundariesLayer)
   app.registerTool(moveTool)
   app.registerTool(selectTool)
   app.registerTool(queryTool)
@@ -65,8 +93,7 @@ function boot(): void {
   const tools = app.listTools()
   renderToolbar(refs.toolbar, tools, app.getActiveToolId(), (id) => app.setTool(id))
   refs.toolHint.textContent = tools.find((tool) => tool.id === app.getActiveToolId())?.hint ?? ''
-  const graticule = app.listLayers().find((layer) => layer.id === 'graticule')
-  refs.graticuleToggle.checked = graticule?.visible ?? true
+  renderLayerToggles(refs, app)
   syncViewpoint(refs, app)
   syncNotice(refs, app)
 
@@ -93,10 +120,6 @@ function boot(): void {
   refs.noticeClose.addEventListener('click', () => {
     refs.notice.hidden = true
   })
-  refs.graticuleToggle.addEventListener('change', () => {
-    app.setLayerVisible('graticule', refs.graticuleToggle.checked)
-  })
-
   window.addEventListener('keydown', (event) => {
     const target = event.target
     if (target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return

@@ -18,6 +18,26 @@
 - 每个环至少 3 个点；按偶奇规则填充，不要求首尾重复。
 - 直接分发简化结果，不包含原始 GeoJSON。
 
+## 板块边界 `data/plate-boundaries.json`
+
+```json
+{
+  "kind": "terrashell-plate-boundaries",
+  "version": 1,
+  "source": "PB2002 (Bird 2003) via fraxen/tectonicplates",
+  "license": "ODC-BY-1.0",
+  "attribution": "Peter Bird (2003); Hugo Ahlenius, Nordpil",
+  "segments": [
+    { "kind": "subduction", "plateA": "NZ", "plateB": "PA", "points": [lon, lat, "..."] }
+  ]
+}
+```
+
+- `kind` 为 `subduction` 或 `boundary`（源数据只保留这两类）。
+- `points` 是扁平的 `lon, lat` 序列，单位度；坐标为 0.01° 量化。
+- 线段直连，不做大圆插值；数据已按 0.01° 采样，视觉误差可忽略。
+- 许可与署名见 [THIRD_PARTY.md](../data/THIRD_PARTY.md)。
+
 ## 知识条目 `data/knowledge/*.json`
 
 ```json

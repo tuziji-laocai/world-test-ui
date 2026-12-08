@@ -8,7 +8,8 @@ export interface LayoutRefs {
   infoClose: HTMLButtonElement
   toolHint: HTMLElement
   coordReadout: HTMLElement
-  graticuleToggle: HTMLInputElement
+  layerToggles: HTMLElement
+  legend: HTMLElement
   dataBadge: HTMLElement
   sourceNote: HTMLElement
   notice: HTMLElement
@@ -42,6 +43,10 @@ export function createLayout(root: HTMLElement): LayoutRefs {
 
       <main class="stage" id="stage">
         <div class="stage-hint" id="stage-hint">拖拽旋转 · 滚轮缩放</div>
+        <div class="legend" id="legend" hidden>
+          <span><i class="swatch boundary"></i>板块边界</span>
+          <span><i class="swatch subduction"></i>俯冲带</span>
+        </div>
         <aside class="info-rail" id="info-rail" hidden aria-live="polite">
           <div class="info-head">
             <div>
@@ -58,10 +63,7 @@ export function createLayout(root: HTMLElement): LayoutRefs {
       <footer class="statusbar">
         <span class="status-hint" id="tool-hint"></span>
         <span class="coord" id="coord-readout"></span>
-        <label class="layer-toggle">
-          <input type="checkbox" id="graticule-toggle" checked />
-          <span>经纬网</span>
-        </label>
+        <div class="layer-toggles" id="layer-toggles"></div>
         <span class="source" id="source-note"></span>
       </footer>
 
@@ -82,7 +84,8 @@ export function createLayout(root: HTMLElement): LayoutRefs {
     infoClose: must(root, '#info-close'),
     toolHint: must(root, '#tool-hint'),
     coordReadout: must(root, '#coord-readout'),
-    graticuleToggle: must(root, '#graticule-toggle'),
+    layerToggles: must(root, '#layer-toggles'),
+    legend: must(root, '#legend'),
     dataBadge: must(root, '#data-badge'),
     sourceNote: must(root, '#source-note'),
     notice: must(root, '#notice'),

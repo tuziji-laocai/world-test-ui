@@ -220,6 +220,43 @@ body {
   opacity: 0.85;
 }
 
+.legend {
+  position: absolute;
+  bottom: 18px;
+  left: 18px;
+  z-index: 5;
+  display: flex;
+  gap: 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  background: rgba(8, 14, 24, 0.72);
+  color: var(--muted);
+  font-size: 11px;
+  backdrop-filter: blur(8px);
+}
+
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend .swatch {
+  display: inline-block;
+  width: 16px;
+  height: 2px;
+  border-radius: 2px;
+}
+
+.legend .swatch.boundary {
+  background: #9fb8cf;
+}
+
+.legend .swatch.subduction {
+  background: #ff8a5c;
+}
+
 .fatal {
   position: absolute;
   top: 50%;
@@ -362,11 +399,18 @@ body {
   white-space: nowrap;
 }
 
+.layer-toggles {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+}
+
 .layer-toggle {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-left: auto;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -489,6 +533,14 @@ body {
 
   .stage-hint {
     top: 12px;
+  }
+
+  .legend {
+    bottom: 10px;
+    left: 10px;
+    gap: 10px;
+    padding: 6px 9px;
+    font-size: 10px;
   }
 
   .notice {

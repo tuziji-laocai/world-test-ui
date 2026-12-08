@@ -12,6 +12,7 @@ src/
 │  ├─ types.ts      # ToolPlugin / LayerPlugin / ToolHost
 │  └─ viewpoint.ts  # 视角包与校验
 ├─ layers/graticule.ts
+├─ layers/plateBoundaries.ts
 ├─ tools/builtin.ts # 移动 / 选择 / 查询
 ├─ tools/measure.ts # 测距插件示例
 ├─ knowledge/       # 知识条目类型与校验
@@ -81,7 +82,7 @@ interface LayerPlugin {
 ## 已知限制
 
 - 无 WebGL 时只显示说明，2D 降级视图在 v0.2。
-- 构造板块边界与知识图层尚未接入；当前只有经纬网图层。
+- 知识图层尚未接入；板块边界目前只区分「俯冲带 / 其它」，源 GeoJSON 未保留离散与转换类型。
 - three.js 全量打包约 580 KB（gzip 150 KB），v0.3 再拆包。
 - 工具插件与宿主同页运行，没有沙箱；只加载可信插件。
 - 陆地轮廓为 110m 简化数据，海岸线精度有限。
