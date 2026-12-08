@@ -1,0 +1,87 @@
+# 架构
+
+## 目录
+
+```
+src/
+├─ core/
+│  ├─ app.ts        # 场景、相机、轨道、拾取、工具/图层/视角注册表
+│  ├─ geo.ts        # 球面几何、陆地掩膜（无框架依赖）
+│  ├─ texture.ts    # 陆壳/洋壳纹理（Canvas 2D）
+│  ├─ events.ts     # 类型化事件总线
+│  ├─ types.ts      # ToolPlugin / LayerPlugin / ToolHost
+│  └─ viewpoint.ts  # 视角包与校验
+├─ layers/graticule.ts
+├─ tools/builtin.ts # 移动 / 选择 / 查询
+├─ tools/measure.ts # 测距插件示例
+├─ knowledge/       # 知识条目类型与校验
+├─ viewpoints/      # 示意视角包
+├─ ui/              # 工具栏、详情卡、布局（可整体替换）
+└─ main.ts          # 组装
+```
+
+## 渲染
+
+- 一个 `THREE.SphereGeometry` 共享给两个网格：
+  - **背面半球**：`BackSide`，低透明度、`depthWrite: false`，`renderOrder = -1`；
+  - **正面半球**：`FrontSide`，`depthWrite: true`，`renderOrder = 0`。
+- 纹理由 `createLandCanvas` 生成：海洋半透明、陆地不透明。正面透明处能看到背面网格，得到「透出远侧大陆」的效果。
+- 正面写入深度后，经纬网、选中标记、测距弧线用更高的 `renderOrder` 绘制，并靠深度测试在转到背面时自动隐藏。
+- 相机距离由容器宽高比计算：`fitDistance = 1 / sin(limitingFov × 0.4)`，竖屏自动拉远。
+- 拾取使用 `Raycaster` 命中正面网格，取交点的 `uv` 反算经纬度；壳类型由 `LandIndex.isLand` 判定。
+
+## 数据流
+
+```
+pointer → GlobeApp → 拖拽轨道 / 命中 uv
+                    ├─ hover → events('hover') → 状态栏
+                    └─ click → activeTool.onPointerUp(sample, host)
+                                 ├─ host.describePlace → 详情卡
+                                 ├─ host.setSelection → 标记
+                                 └─ host.addOverlay → 工具覆盖层
+```
+
+## 扩展点
+
+### ToolPlugin
+
+```ts
+interface ToolPlugin {
+  id: string
+  title: string
+  hint: string
+  cursor?: string
+  plugin?: boolean
+  onActivate?(host: ToolHost): void
+  onDeactivate?(host: ToolHost): void
+  onPointerDown?(sample: PointerSample, host: ToolHost): void
+  onPointerUp?(sample: PointerSample, host: ToolHost): void
+}
+```
+
+宿主负责拖拽旋转与缩放，工具只在「真实点击」（位移 < 4px）时收到 `onPointerUp`。`ToolHost` 提供 `pick`、`describePlace`、`setSelection`、`showDetails`、`addOverlay`、`setStatus`。
+
+### LayerPlugin
+
+```ts
+interface LayerPlugin {
+  id: string
+  title: string
+  defaultVisible?: boolean
+  create(): { object: THREE.Object3D; dispose?(): void }
+}
+```
+
+图层对象加入地球组，随球体旋转；`dispose` 负责释放几何体与材质。
+
+### ViewpointPack
+
+数据来源与合规信息：`source`、`disclaimer`、`approvalNo`（仅 official）、`notice`（维护者配置的变更提示）。注册时校验，`official` 缺审图号直接报错。
+
+## 已知限制
+
+- 无 WebGL 时只显示说明，2D 降级视图在 v0.2。
+- 构造板块边界与知识图层尚未接入；当前只有经纬网图层。
+- three.js 全量打包约 580 KB（gzip 150 KB），v0.3 再拆包。
+- 工具插件与宿主同页运行，没有沙箱；只加载可信插件。
+- 陆地轮廓为 110m 简化数据，海岸线精度有限。

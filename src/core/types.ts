@@ -1,0 +1,68 @@
+import type * as THREE from 'three'
+import type { LonLat } from './geo'
+
+export interface DetailsRow {
+  label: string
+  value: string
+}
+
+export type DetailsKind = 'place' | 'measure' | 'tool'
+
+export interface DetailsModel {
+  title: string
+  kind: DetailsKind
+  rows: DetailsRow[]
+  note?: string
+}
+
+export interface PointerSample {
+  /** Client coordinates relative to the canvas. */
+  x: number
+  y: number
+  lonLat: LonLat | null
+}
+
+/** The surface a tool plugin is allowed to touch. */
+export interface ToolHost {
+  pick(x: number, y: number): LonLat | null
+  describePlace(point: LonLat): DetailsModel
+  orbit(dx: number, dy: number): void
+  zoom(factor: number): void
+  setSelection(point: LonLat | null): void
+  getSelection(): LonLat | null
+  showDetails(details: DetailsModel): void
+  clearDetails(): void
+  addOverlay(object: THREE.Object3D): void
+  removeOverlay(object: THREE.Object3D): void
+  setStatus(text: string): void
+  requestRender(): void
+}
+
+/**
+ * A tool is a small state machine over pointer events. The host keeps drag
+ * gestures for orbiting, so a tool receives `onPointerUp` only for real clicks.
+ */
+export interface ToolPlugin {
+  id: string
+  title: string
+  hint: string
+  cursor?: string
+  /** Mark plugin-provided tools so the UI can label them. */
+  plugin?: boolean
+  onActivate?(host: ToolHost): void
+  onDeactivate?(host: ToolHost): void
+  onPointerDown?(sample: PointerSample, host: ToolHost): void
+  onPointerUp?(sample: PointerSample, host: ToolHost): void
+}
+
+export interface LayerInstance {
+  object: THREE.Object3D
+  dispose?(): void
+}
+
+export interface LayerPlugin {
+  id: string
+  title: string
+  defaultVisible?: boolean
+  create(): LayerInstance
+}

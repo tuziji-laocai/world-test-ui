@@ -1,0 +1,93 @@
+export interface LayoutRefs {
+  toolbar: HTMLElement
+  stage: HTMLElement
+  info: HTMLElement
+  infoTitle: HTMLElement
+  infoRows: HTMLElement
+  infoNote: HTMLElement
+  infoClose: HTMLButtonElement
+  toolHint: HTMLElement
+  coordReadout: HTMLElement
+  graticuleToggle: HTMLInputElement
+  dataBadge: HTMLElement
+  sourceNote: HTMLElement
+  notice: HTMLElement
+  noticeText: HTMLElement
+  noticeClose: HTMLButtonElement
+  stageHint: HTMLElement
+}
+
+function must<T extends Element>(root: ParentNode, selector: string): T {
+  const element = root.querySelector<T>(selector)
+  if (!element) throw new Error(`Missing UI element: ${selector}`)
+  return element
+}
+
+export function createLayout(root: HTMLElement): LayoutRefs {
+  root.innerHTML = `
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-orb" aria-hidden="true"></span>
+          <span class="brand-name">TerraShell</span>
+          <span class="brand-cn">壳层地球</span>
+        </div>
+        <div class="topbar-right">
+          <span class="data-badge" id="data-badge" data-scope="schematic">示意数据 · 非官方</span>
+          <span class="version">v0.1</span>
+        </div>
+      </header>
+
+      <nav class="toolbar" id="toolbar" aria-label="地图工具"></nav>
+
+      <main class="stage" id="stage">
+        <div class="stage-hint" id="stage-hint">拖拽旋转 · 滚轮缩放</div>
+        <aside class="info-rail" id="info-rail" hidden aria-live="polite">
+          <div class="info-head">
+            <div>
+              <p class="info-eyebrow">位置信息</p>
+              <h2 id="info-title"></h2>
+            </div>
+            <button class="icon-btn" id="info-close" type="button" aria-label="关闭信息">×</button>
+          </div>
+          <dl class="info-rows" id="info-rows"></dl>
+          <p class="info-note" id="info-note"></p>
+        </aside>
+      </main>
+
+      <footer class="statusbar">
+        <span class="status-hint" id="tool-hint"></span>
+        <span class="coord" id="coord-readout"></span>
+        <label class="layer-toggle">
+          <input type="checkbox" id="graticule-toggle" checked />
+          <span>经纬网</span>
+        </label>
+        <span class="source" id="source-note"></span>
+      </footer>
+
+      <div class="notice" id="notice" hidden>
+        <span id="notice-text"></span>
+        <button type="button" id="notice-close">知道了</button>
+      </div>
+    </div>
+  `
+
+  return {
+    toolbar: must(root, '#toolbar'),
+    stage: must(root, '#stage'),
+    info: must(root, '#info-rail'),
+    infoTitle: must(root, '#info-title'),
+    infoRows: must(root, '#info-rows'),
+    infoNote: must(root, '#info-note'),
+    infoClose: must(root, '#info-close'),
+    toolHint: must(root, '#tool-hint'),
+    coordReadout: must(root, '#coord-readout'),
+    graticuleToggle: must(root, '#graticule-toggle'),
+    dataBadge: must(root, '#data-badge'),
+    sourceNote: must(root, '#source-note'),
+    notice: must(root, '#notice'),
+    noticeText: must(root, '#notice-text'),
+    noticeClose: must(root, '#notice-close'),
+    stageHint: must(root, '#stage-hint'),
+  }
+}
