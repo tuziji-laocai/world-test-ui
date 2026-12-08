@@ -6,6 +6,8 @@
 
 > TerraShell is an open, modular transparent-crust globe for geographic knowledge. It ships schematic crust data only; official boundary packs are supplied and authorised by the deployer.
 
+**在线演示**：<https://tuziji-laocai.github.io/world-test-ui/> · **GitHub**：<https://github.com/tuziji-laocai/world-test-ui>
+
 ## 当前状态（v0.1 · 首个 v0.2 数据层）
 
 | 已具备 | 尚未实现 |
