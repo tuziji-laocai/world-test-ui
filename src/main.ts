@@ -2,7 +2,7 @@ import './style.css'
 import landJson from '../data/land-110m.json'
 import { GlobeApp } from './core/app'
 import { formatLonLat, type LandFile } from './core/geo'
-import { validatePluginSet } from './core/plugin'
+import { validatePlugin } from './core/plugin'
 import { plugins } from './plugins'
 import { renderDetails } from './ui/details'
 import { createUiHost } from './ui/host'
@@ -82,12 +82,25 @@ function boot(): void {
     return
   }
 
-  const pluginErrors = validatePluginSet(plugins)
-  if (pluginErrors.length > 0) console.error('[plugins] invalid declarations:', pluginErrors)
-
   const ui = createUiHost(refs)
-  let loaded = 0
+  const seen = new Set<string>()
+  const validPlugins = []
   for (const plugin of plugins) {
+    const errors = validatePlugin(plugin)
+    if (errors.length > 0) {
+      console.error(`[plugins] skip ${plugin.id || '(no id)'}:`, errors)
+      continue
+    }
+    if (seen.has(plugin.id)) {
+      console.error(`[plugins] duplicate id, keeping the first: ${plugin.id}`)
+      continue
+    }
+    seen.add(plugin.id)
+    validPlugins.push(plugin)
+  }
+
+  let loaded = 0
+  for (const plugin of validPlugins) {
     try {
       plugin.setup({ app, ui })
       loaded += 1
