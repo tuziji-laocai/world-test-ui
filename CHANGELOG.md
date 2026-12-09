@@ -11,6 +11,8 @@
 - Knowledge data packs: JSON files in `data/knowledge/` are auto-discovered, each top-level category becomes a layer, and points are clickable with details.
 - Unified layer panel replacing footer checkboxes, with swatches and a layer count.
 - `pnpm new:plugin knowledge <name>` data-pack template.
+- Knowledge entries can carry GeoJSON-style LineString, MultiLineString, Polygon and MultiPolygon geometry; lines are densified along great circles, polygons are triangulated, subdivided and projected to the sphere, and both are clickable.
+- Sample line/polygon entries (Himalaya, Sahara, Ring of Fire).
 
 - PB2002 plate boundary layer with subduction zones highlighted, toggled from the footer.
 - Layer toggles are now generated from the registered layers, with a legend for boundaries.

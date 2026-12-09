@@ -124,7 +124,7 @@ pnpm new:plugin knowledge my-topic
 
 生成 `data/knowledge/my-topic.json`，dev 下刷新页面后「图层」面板里就会出现「未分类」（模板分类），改成你的分类即可；生产构建会自动包含该文件。格式见 [data-format.md](data-format.md)。`APP_CONFIG.showKnowledgeLayers = false` 可整体关闭。
 
-点位可点击：宿主用 `pickables` 命中对象，详情卡显示名称、分类、坐标、简介与来源。
+点、线、面都可点击：宿主用 `pickables` 命中对象，详情卡显示名称、分类、几何类型、简介与来源；线/面的命中点会用于状态栏坐标。
 
 ## 测试与隔离
 

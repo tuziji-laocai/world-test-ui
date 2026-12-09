@@ -12,7 +12,10 @@ describe('knowledge dataset', () => {
     for (const entry of dataset.entries) {
       expect(entry.categoryPath.length).toBeGreaterThan(0)
       expect(entry.source.length).toBeGreaterThan(0)
+      expect(Boolean(entry.location || entry.geometry)).toBe(true)
     }
+    expect(dataset.entries.some((entry) => entry.geometry?.type === 'Polygon')).toBe(true)
+    expect(dataset.entries.some((entry) => entry.geometry?.type === 'MultiLineString')).toBe(true)
   })
 
   it('reports duplicate ids and bad coordinates', () => {

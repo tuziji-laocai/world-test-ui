@@ -18,7 +18,8 @@ export interface DetailsModel {
 /** A clickable object on the globe, e.g. a knowledge entry. */
 export interface MapFeature {
   id: string
-  lonLat: LonLat
+  /** Present for point features; region clicks supply their own hit point. */
+  lonLat?: LonLat
   details: DetailsModel
 }
 

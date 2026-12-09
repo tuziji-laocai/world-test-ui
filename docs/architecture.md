@@ -30,7 +30,8 @@ terra-shell/
   - **背面半球**：`BackSide`，低透明度、`depthWrite: false`，`renderOrder = -1`；
   - **正面半球**：`FrontSide`，`depthWrite: true`，`renderOrder = 0`。
 - 纹理由 `createLandCanvas` 生成：海洋半透明、陆地不透明。正面透明处能看到背面网格，得到「透出远侧大陆」的效果。
-- 正面写入深度后，经纬网、选中标记、测距弧线用更高的 `renderOrder` 绘制，并靠深度测试在转到背面时自动隐藏。
+- 正面写入深度后，经纬网、板块边界、知识线/面、选中标记、测距弧线用更高的 `renderOrder` 绘制，并靠深度测试在转到背面时自动隐藏。
+- 多边形填充先用 `ShapeGeometry` 三角化，再细分并把顶点投影回球面，避免大三角形穿进球体导致不可见、不可拾取。
 - 相机距离由容器宽高比计算：`fitDistance = 1 / sin(limitingFov × 0.4)`，竖屏自动拉远。
 - 拾取使用 `Raycaster` 命中正面网格，取交点的 `uv` 反算经纬度；壳类型由 `LandIndex.isLand` 判定。
 

@@ -7,6 +7,7 @@ import {
   isEastern,
   isNorthern,
   lonLatToVec3,
+  vec3ToLonLat,
   type LandFile,
   type LonLat,
 } from './geo'
@@ -105,6 +106,7 @@ export class GlobeApp {
 
     this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 120)
     this.camera.position.set(0, 0, this.targetZoom)
+    this.raycaster.params.Line.threshold = 0.012
 
     const stars = this.createStars()
     this.starGeometry = stars.geometry
@@ -291,7 +293,10 @@ export class GlobeApp {
 
     if (featureHit && (!sphereHit || featureHit.distance < sphereHit.distance)) {
       const feature = featureHit.object.userData.feature as MapFeature | undefined
-      if (feature) return { lonLat: feature.lonLat, feature }
+      if (feature) {
+        const local = featureHit.object.worldToLocal(featureHit.point.clone())
+        return { lonLat: feature.lonLat ?? vec3ToLonLat(local), feature }
+      }
     }
     if (!sphereHit?.uv) return null
     return {
@@ -446,7 +451,7 @@ export class GlobeApp {
       depthWrite: false,
     })
     const ring = new THREE.Mesh(ringGeometry, ringMaterial)
-    ring.renderOrder = 6
+    ring.renderOrder = 9
 
     const dotGeometry = new THREE.CircleGeometry(0.006, 20)
     const dotMaterial = new THREE.MeshBasicMaterial({
@@ -456,7 +461,7 @@ export class GlobeApp {
       depthWrite: false,
     })
     const dot = new THREE.Mesh(dotGeometry, dotMaterial)
-    dot.renderOrder = 6
+    dot.renderOrder = 9
 
     group.add(ring, dot)
     group.visible = false

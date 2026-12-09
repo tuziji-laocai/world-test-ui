@@ -28,7 +28,7 @@ const CATEGORY_ORDER = [
 ]
 
 const CATEGORY_COLORS: Record<string, string> = {
-  自然地理: '#8fd9a8',
+  自然地理: '#3fbf8f',
   人文地理: '#f0b46e',
   地勘: '#ff8a5c',
   海洋地理: '#6fc2ff',
@@ -78,7 +78,7 @@ export function loadKnowledgePacks(packs: KnowledgePack[]): KnowledgeLoadResult 
   }
 
   const groups = [...byCategory.entries()]
-    .filter(([, entries]) => entries.some((entry) => Boolean(entry.location)))
+    .filter(([, entries]) => entries.some((entry) => Boolean(entry.location || entry.geometry)))
     .sort(
       ([a], [b]) => categoryIndex(a) - categoryIndex(b) || a.localeCompare(b, 'zh-CN'),
     )
