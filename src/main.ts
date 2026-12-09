@@ -1,8 +1,9 @@
 import './style.css'
 import landJson from '../data/land-110m.json'
 import { GlobeApp } from './core/app'
-import { formatLonLat, type LandFile } from './core/geo'
+import { formatLat, formatLon, formatLonLat, type LandFile } from './core/geo'
 import { validatePlugin } from './core/plugin'
+import { subsolarPoint } from './core/solar'
 import { plugins } from './plugins'
 import { renderDetails } from './ui/details'
 import { createUiHost } from './ui/host'
@@ -126,6 +127,42 @@ function boot(): void {
   if (import.meta.env.DEV) {
     ;(window as unknown as { __TERRASHELL__?: GlobeApp }).__TERRASHELL__ = app
   }
+
+  const baseDate = new Date()
+  baseDate.setHours(0, 0, 0, 0)
+  let currentSun = { lon: 0, lat: 0 }
+  const solarFormatter = new Intl.DateTimeFormat('zh-CN', {
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  })
+
+  const applySolar = (minutes: number): void => {
+    const date = new Date(baseDate)
+    date.setMinutes(minutes)
+    const point = subsolarPoint(date)
+    currentSun = point
+    app.setSunAt(point)
+    refs.solarPoint.textContent = `${formatLat(point.lat, 1)} · ${formatLon(point.lon, 1)}`
+    refs.solarTime.textContent = `${solarFormatter.format(date)} 本地`
+    refs.solarSlider.value = String(minutes)
+  }
+
+  const now = new Date()
+  applySolar(now.getHours() * 60 + now.getMinutes())
+
+  refs.solarSlider.addEventListener('input', () => {
+    applySolar(Number(refs.solarSlider.value))
+  })
+  refs.solarNow.addEventListener('click', () => {
+    const fresh = new Date()
+    applySolar(fresh.getHours() * 60 + fresh.getMinutes())
+  })
+  refs.solarLocate.addEventListener('click', () => {
+    app.setInitialView(currentSun.lon, currentSun.lat)
+  })
 
   const tools = app.listTools()
   renderToolbar(refs.toolbar, tools, app.getActiveToolId(), (id) => app.setTool(id))

@@ -30,6 +30,37 @@ export interface GlobeAppOptions {
 
 const ROTATE_SPEED = 0.0055
 
+const SUN_VERTEX_SHADER = `
+  varying vec2 vUv;
+  varying vec3 vWorldNormal;
+
+  void main() {
+    vUv = uv;
+    vWorldNormal = normalize(mat3(modelMatrix) * normal);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`
+
+const SUN_FRAGMENT_SHADER = `
+  uniform sampler2D uMap;
+  uniform vec3 uSunDirection;
+  uniform float uNight;
+  uniform float uOpacity;
+
+  varying vec2 vUv;
+  varying vec3 vWorldNormal;
+
+  void main() {
+    vec4 texel = texture2D(uMap, vUv);
+    float ndl = dot(normalize(vWorldNormal), normalize(uSunDirection));
+    float daylight = smoothstep(-0.18, 0.18, ndl);
+    vec3 nightColor = texel.rgb * vec3(0.55, 0.7, 1.0) * uNight;
+    vec3 color = mix(nightColor, texel.rgb, daylight);
+    gl_FragColor = vec4(color, texel.a * uOpacity);
+    #include <colorspace_fragment>
+  }
+`
+
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value))
 }
@@ -46,6 +77,9 @@ export class GlobeApp {
   private readonly globeGroup = new THREE.Group()
   private readonly overlayGroup = new THREE.Group()
   private readonly selectionMarker: THREE.Group
+  private readonly sunMarker: THREE.Group
+  private readonly sunDirection = new THREE.Vector3(0, 0, 1)
+  private readonly sunLocal = new THREE.Vector3(0, 0, 1)
   private readonly frontMesh: THREE.Mesh
   private readonly backMesh: THREE.Mesh
   private readonly sphereGeometry: THREE.SphereGeometry
@@ -121,15 +155,23 @@ export class GlobeApp {
     this.texture.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy())
 
     this.sphereGeometry = new THREE.SphereGeometry(1, 128, 80)
-    const backMaterial = new THREE.MeshBasicMaterial({
-      map: this.texture,
+    const sunUniforms = {
+      uMap: { value: this.texture },
+      uSunDirection: { value: this.sunDirection },
+      uNight: { value: 0.26 },
+    }
+    const backMaterial = new THREE.ShaderMaterial({
+      uniforms: { ...sunUniforms, uOpacity: { value: 0.12 } },
+      vertexShader: SUN_VERTEX_SHADER,
+      fragmentShader: SUN_FRAGMENT_SHADER,
       transparent: true,
-      opacity: 0.12,
       depthWrite: false,
       side: THREE.BackSide,
     })
-    const frontMaterial = new THREE.MeshBasicMaterial({
-      map: this.texture,
+    const frontMaterial = new THREE.ShaderMaterial({
+      uniforms: { ...sunUniforms, uOpacity: { value: 1 } },
+      vertexShader: SUN_VERTEX_SHADER,
+      fragmentShader: SUN_FRAGMENT_SHADER,
       transparent: true,
       depthWrite: true,
       side: THREE.FrontSide,
@@ -142,6 +184,8 @@ export class GlobeApp {
 
     this.selectionMarker = this.createMarker()
     this.globeGroup.add(this.selectionMarker)
+    this.sunMarker = this.createSunMarker()
+    this.globeGroup.add(this.sunMarker)
     this.scene.add(this.globeGroup)
 
     this.host = {
@@ -345,6 +389,17 @@ export class GlobeApp {
     const yaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), dx * ROTATE_SPEED)
     const pitch = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), dy * ROTATE_SPEED)
     this.globeGroup.quaternion.premultiply(yaw).premultiply(pitch)
+    this.updateSunDirection()
+  }
+
+  /** Place the visible sun at a geographic point and update the day/night terminator. */
+  setSunAt(point: LonLat): void {
+    const local = lonLatToVec3(point, 1)
+    this.sunLocal.set(local.x, local.y, local.z)
+    const marker = lonLatToVec3(point, 1.026)
+    this.sunMarker.position.set(marker.x, marker.y, marker.z)
+    this.sunMarker.visible = true
+    this.updateSunDirection()
   }
 
   /** Centre the globe on a longitude, tilting the north pole toward the camera. */
@@ -358,6 +413,7 @@ export class GlobeApp {
       tiltDeg * (Math.PI / 180),
     )
     this.globeGroup.quaternion.copy(pitch).multiply(yaw)
+    this.updateSunDirection()
   }
 
   zoom(factor: number): void {
@@ -394,13 +450,20 @@ export class GlobeApp {
     this.starMaterial.dispose()
     ;(this.backMesh.material as THREE.Material).dispose()
     ;(this.frontMesh.material as THREE.Material).dispose()
-    this.selectionMarker.traverse((object) => {
-      const mesh = object as THREE.Mesh
-      if (mesh.geometry) mesh.geometry.dispose()
-      const material = mesh.material
-      if (Array.isArray(material)) material.forEach((item) => item.dispose())
-      else if (material) material.dispose()
-    })
+    for (const marker of [this.selectionMarker, this.sunMarker]) {
+      marker.traverse((object) => {
+        const mesh = object as THREE.Mesh
+        if (mesh.geometry) mesh.geometry.dispose()
+        const material = mesh.material as THREE.Material | THREE.Material[] | undefined
+        const disposeMaterial = (item: THREE.Material): void => {
+          const map = (item as THREE.MeshBasicMaterial).map
+          if (map) map.dispose()
+          item.dispose()
+        }
+        if (Array.isArray(material)) material.forEach(disposeMaterial)
+        else if (material) disposeMaterial(material)
+      })
+    }
     this.renderer.dispose()
     this.canvas.remove()
   }
@@ -438,6 +501,48 @@ export class GlobeApp {
     const points = new THREE.Points(geometry, material)
     points.renderOrder = -10
     return points
+  }
+
+  private createSunMarker(): THREE.Group {
+    const group = new THREE.Group()
+    const coreGeometry = new THREE.SphereGeometry(0.018, 16, 16)
+    const coreMaterial = new THREE.MeshBasicMaterial({ color: 0xffd96a, depthWrite: false })
+    const core = new THREE.Mesh(coreGeometry, coreMaterial)
+    core.renderOrder = 10
+
+    const canvas = document.createElement('canvas')
+    canvas.width = 64
+    canvas.height = 64
+    const context = canvas.getContext('2d')
+    if (context) {
+      const gradient = context.createRadialGradient(32, 32, 0, 32, 32, 32)
+      gradient.addColorStop(0, 'rgba(255, 240, 190, 0.95)')
+      gradient.addColorStop(0.3, 'rgba(255, 214, 110, 0.55)')
+      gradient.addColorStop(1, 'rgba(255, 200, 70, 0)')
+      context.fillStyle = gradient
+      context.fillRect(0, 0, 64, 64)
+    }
+    const glowTexture = new THREE.CanvasTexture(canvas)
+    glowTexture.colorSpace = THREE.SRGBColorSpace
+    const glowMaterial = new THREE.SpriteMaterial({
+      map: glowTexture,
+      color: 0xffd96a,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      opacity: 0.95,
+    })
+    const glow = new THREE.Sprite(glowMaterial)
+    glow.scale.set(0.16, 0.16, 1)
+    glow.renderOrder = 9
+
+    group.add(glow, core)
+    group.visible = false
+    return group
+  }
+
+  private updateSunDirection(): void {
+    this.sunDirection.copy(this.sunLocal).applyQuaternion(this.globeGroup.quaternion).normalize()
   }
 
   private createMarker(): THREE.Group {

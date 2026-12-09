@@ -220,6 +220,79 @@ body {
   opacity: 0.85;
 }
 
+.solar-panel {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  z-index: 9;
+  width: 248px;
+  padding: 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(12px);
+}
+
+.solar-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.sun-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffd96a;
+  box-shadow: 0 0 10px rgba(255, 217, 106, 0.7);
+}
+
+.solar-point {
+  margin-top: 6px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.solar-time {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.solar-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.solar-controls input[type='range'] {
+  flex: 1;
+  min-width: 0;
+  accent-color: #ffd96a;
+}
+
+.solar-btn {
+  flex: none;
+  padding: 3px 7px;
+  border: 1px solid var(--panel-border);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.solar-btn:hover {
+  color: var(--text);
+  background: rgba(120, 180, 255, 0.08);
+}
+
 .legend {
   position: absolute;
   bottom: 18px;
@@ -611,7 +684,18 @@ body {
   }
 
   .stage-hint {
-    top: 12px;
+    display: none;
+  }
+
+  .solar-panel {
+    top: 10px;
+    left: 10px;
+    width: 220px;
+    padding: 10px;
+  }
+
+  .solar-point {
+    font-size: 14px;
   }
 
   .legend {

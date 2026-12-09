@@ -13,6 +13,7 @@
 - `pnpm new:plugin knowledge <name>` data-pack template.
 - Knowledge entries can carry GeoJSON-style LineString, MultiLineString, Polygon and MultiPolygon geometry; lines are densified along great circles, polygons are triangulated, subdivided and projected to the sphere, and both are clickable.
 - Sample line/polygon entries (Himalaya, Sahara, Ring of Fire).
+- Solar day/night terminator: NOAA subsolar point, custom globe shader, sun marker, and a time-of-day slider with "now" and "locate the sun" actions.
 
 - PB2002 plate boundary layer with subduction zones highlighted, toggled from the footer.
 - Layer toggles are now generated from the registered layers, with a legend for boundaries.

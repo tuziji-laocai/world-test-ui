@@ -14,6 +14,11 @@ export interface LayoutRefs {
   layersCount: HTMLElement
   layersClose: HTMLButtonElement
   legend: HTMLElement
+  solarPoint: HTMLElement
+  solarTime: HTMLElement
+  solarSlider: HTMLInputElement
+  solarNow: HTMLButtonElement
+  solarLocate: HTMLButtonElement
   topbarActions: HTMLElement
   dataBadge: HTMLElement
   sourceNote: HTMLElement
@@ -48,6 +53,16 @@ export function createLayout(root: HTMLElement): LayoutRefs {
 
       <main class="stage" id="stage">
         <div class="stage-hint" id="stage-hint">拖拽旋转 · 滚轮缩放</div>
+        <section class="solar-panel" id="solar-panel" aria-label="太阳直射点">
+          <div class="solar-head"><span class="sun-dot" aria-hidden="true"></span><span>太阳直射点</span></div>
+          <div class="solar-point" id="solar-point">—</div>
+          <div class="solar-time" id="solar-time">—</div>
+          <div class="solar-controls">
+            <input type="range" id="solar-slider" min="0" max="1439" step="5" value="720" aria-label="当日时刻" />
+            <button class="solar-btn" id="solar-now" type="button">现在</button>
+            <button class="solar-btn" id="solar-locate" type="button" title="把地球转到太阳直射点">对准</button>
+          </div>
+        </section>
         <div class="legend" id="legend" hidden>
           <span><i class="swatch boundary"></i>板块边界</span>
           <span><i class="swatch subduction"></i>俯冲带</span>
@@ -106,6 +121,11 @@ export function createLayout(root: HTMLElement): LayoutRefs {
     layersCount: must(root, '#layers-count'),
     layersClose: must(root, '#layers-close'),
     legend: must(root, '#legend'),
+    solarPoint: must(root, '#solar-point'),
+    solarTime: must(root, '#solar-time'),
+    solarSlider: must(root, '#solar-slider'),
+    solarNow: must(root, '#solar-now'),
+    solarLocate: must(root, '#solar-locate'),
     topbarActions: must(root, '.topbar-right'),
     dataBadge: must(root, '#data-badge'),
     sourceNote: must(root, '#source-note'),
