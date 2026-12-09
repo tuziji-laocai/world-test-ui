@@ -264,17 +264,39 @@ body {
   font-size: 10px;
 }
 
-.solar-controls {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.solar-slider {
+  width: 100%;
   margin-top: 10px;
+  accent-color: #ffd96a;
 }
 
-.solar-controls input[type='range'] {
-  flex: 1;
-  min-width: 0;
-  accent-color: #ffd96a;
+.solar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.solar-speed {
+  flex: none;
+  padding: 2px 4px;
+  border: 1px solid var(--panel-border);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.solar-speed option {
+  background: #0b1420;
+  color: var(--text);
+}
+
+.solar-play[aria-pressed='true'] {
+  color: #ffe6a3;
+  border-color: rgba(255, 217, 106, 0.5);
+  background: rgba(255, 217, 106, 0.08);
 }
 
 .solar-btn {

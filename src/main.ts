@@ -128,37 +128,78 @@ function boot(): void {
     ;(window as unknown as { __TERRASHELL__?: GlobeApp }).__TERRASHELL__ = app
   }
 
-  const baseDate = new Date()
-  baseDate.setHours(0, 0, 0, 0)
   let currentSun = { lon: 0, lat: 0 }
+  let currentDate = new Date()
+  let playing = false
+  let timer: number | null = null
+  let lastTick = 0
+  let speed = Number(refs.solarSpeed.value) || 1
+
   const solarFormatter = new Intl.DateTimeFormat('zh-CN', {
     month: '2-digit',
     day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
+    second: '2-digit',
     hour12: false,
   })
 
-  const applySolar = (minutes: number): void => {
-    const date = new Date(baseDate)
-    date.setMinutes(minutes)
-    const point = subsolarPoint(date)
+  const startOfDay = (date: Date): Date => {
+    const copy = new Date(date)
+    copy.setHours(0, 0, 0, 0)
+    return copy
+  }
+
+  const applyDate = (date: Date): void => {
+    currentDate = new Date(date)
+    const point = subsolarPoint(currentDate)
     currentSun = point
     app.setSunAt(point)
     refs.solarPoint.textContent = `${formatLat(point.lat, 1)} · ${formatLon(point.lon, 1)}`
-    refs.solarTime.textContent = `${solarFormatter.format(date)} 本地`
-    refs.solarSlider.value = String(minutes)
+    refs.solarTime.textContent = `${solarFormatter.format(currentDate)} 本地`
+    refs.solarSlider.value = String(currentDate.getHours() * 60 + currentDate.getMinutes())
   }
 
-  const now = new Date()
-  applySolar(now.getHours() * 60 + now.getMinutes())
+  const tick = (): void => {
+    if (!playing) return
+    const stamp = performance.now()
+    const elapsed = Math.min(2000, stamp - lastTick)
+    lastTick = stamp
+    applyDate(new Date(currentDate.getTime() + elapsed * speed))
+  }
+
+  const setPlaying = (next: boolean): void => {
+    if (playing === next) return
+    playing = next
+    refs.solarPlay.setAttribute('aria-pressed', String(playing))
+    refs.solarPlay.textContent = playing ? '⏸ 暂停' : '▶ 播放'
+    if (playing) {
+      lastTick = performance.now()
+      timer = window.setInterval(tick, 200)
+    } else if (timer !== null) {
+      window.clearInterval(timer)
+      timer = null
+    }
+  }
+
+  applyDate(new Date())
 
   refs.solarSlider.addEventListener('input', () => {
-    applySolar(Number(refs.solarSlider.value))
+    setPlaying(false)
+    const date = startOfDay(currentDate)
+    date.setMinutes(Number(refs.solarSlider.value))
+    applyDate(date)
+  })
+  refs.solarPlay.addEventListener('click', () => {
+    setPlaying(!playing)
+  })
+  refs.solarSpeed.addEventListener('change', () => {
+    speed = Number(refs.solarSpeed.value) || 1
+    lastTick = performance.now()
   })
   refs.solarNow.addEventListener('click', () => {
-    const fresh = new Date()
-    applySolar(fresh.getHours() * 60 + fresh.getMinutes())
+    applyDate(new Date())
+    lastTick = performance.now()
   })
   refs.solarLocate.addEventListener('click', () => {
     app.setInitialView(currentSun.lon, currentSun.lat)

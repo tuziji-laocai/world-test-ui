@@ -17,6 +17,8 @@ export interface LayoutRefs {
   solarPoint: HTMLElement
   solarTime: HTMLElement
   solarSlider: HTMLInputElement
+  solarPlay: HTMLButtonElement
+  solarSpeed: HTMLSelectElement
   solarNow: HTMLButtonElement
   solarLocate: HTMLButtonElement
   topbarActions: HTMLElement
@@ -57,10 +59,16 @@ export function createLayout(root: HTMLElement): LayoutRefs {
           <div class="solar-head"><span class="sun-dot" aria-hidden="true"></span><span>太阳直射点</span></div>
           <div class="solar-point" id="solar-point">—</div>
           <div class="solar-time" id="solar-time">—</div>
+          <input type="range" class="solar-slider" id="solar-slider" min="0" max="1439" step="1" value="720" aria-label="当日时刻" />
           <div class="solar-controls">
-            <input type="range" id="solar-slider" min="0" max="1439" step="5" value="720" aria-label="当日时刻" />
+            <button class="solar-btn solar-play" id="solar-play" type="button" aria-pressed="false">▶ 播放</button>
             <button class="solar-btn" id="solar-now" type="button">现在</button>
             <button class="solar-btn" id="solar-locate" type="button" title="把地球转到太阳直射点">对准</button>
+            <select class="solar-speed" id="solar-speed" aria-label="播放速度">
+              <option value="1" selected>实时</option>
+              <option value="60">60×</option>
+              <option value="600">600×</option>
+            </select>
           </div>
         </section>
         <div class="legend" id="legend" hidden>
@@ -124,6 +132,8 @@ export function createLayout(root: HTMLElement): LayoutRefs {
     solarPoint: must(root, '#solar-point'),
     solarTime: must(root, '#solar-time'),
     solarSlider: must(root, '#solar-slider'),
+    solarPlay: must(root, '#solar-play'),
+    solarSpeed: must(root, '#solar-speed'),
     solarNow: must(root, '#solar-now'),
     solarLocate: must(root, '#solar-locate'),
     topbarActions: must(root, '.topbar-right'),
