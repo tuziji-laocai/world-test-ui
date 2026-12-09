@@ -2,19 +2,19 @@
 
 所有坐标使用 WGS84 经纬度：`lon ∈ [-180, 180]`，`lat ∈ [-90, 90]`。
 
-## 陆地轮廓 `data/land-110m.json`
+## 陆地轮廓 `data/land-50m.json`
 
 ```json
 {
   "kind": "terrashell-land",
-  "version": 1,
-  "scale": 0.1,
-  "source": "Natural Earth 1:110m land (public domain); ...",
+  "version": 2,
+  "scale": 0.05,
+  "source": "Natural Earth 1:50m land (public domain); quantized to 0.05 deg",
   "rings": [[lon, lat, lon, lat, "..."]]
 }
 ```
 
-- `rings` 中每项是扁平的整数对数组，实际坐标为 `值 × scale`。
+- `rings` 中每项是扁平的整数对数组，实际坐标为 `值 × scale`（50m 数据 `scale = 0.05`，即 0.05° 量化）。
 - 每个环至少 3 个点；按偶奇规则填充，不要求首尾重复。
 - 直接分发简化结果，不包含原始 GeoJSON。
 

@@ -149,10 +149,15 @@ export class GlobeApp {
 
     this.globeGroup.add(this.overlayGroup)
 
-    const textureCanvas = createLandCanvas(this.land)
+    const textureWidth = Math.min(
+      4096,
+      window.innerWidth >= 900 ? 4096 : 2048,
+      this.renderer.capabilities.maxTextureSize,
+    )
+    const textureCanvas = createLandCanvas(this.land, { width: textureWidth })
     this.texture = new THREE.CanvasTexture(textureCanvas)
     this.texture.colorSpace = THREE.SRGBColorSpace
-    this.texture.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy())
+    this.texture.anisotropy = Math.min(16, this.renderer.capabilities.getMaxAnisotropy())
 
     this.sphereGeometry = new THREE.SphereGeometry(1, 128, 80)
     const sunUniforms = {
@@ -161,7 +166,7 @@ export class GlobeApp {
       uNight: { value: 0.26 },
     }
     const backMaterial = new THREE.ShaderMaterial({
-      uniforms: { ...sunUniforms, uOpacity: { value: 0.12 } },
+      uniforms: { ...sunUniforms, uOpacity: { value: 0.1 } },
       vertexShader: SUN_VERTEX_SHADER,
       fragmentShader: SUN_FRAGMENT_SHADER,
       transparent: true,
@@ -706,10 +711,10 @@ export class GlobeApp {
 
   private readonly onWheel = (event: WheelEvent): void => {
     event.preventDefault()
-    this.zoom(Math.exp(-event.deltaY * 0.0012))
+    this.zoom(Math.exp(event.deltaY * 0.0012))
   }
 
   private readonly onDoubleClick = (): void => {
-    this.zoom(1.6)
+    this.zoom(0.7)
   }
 }

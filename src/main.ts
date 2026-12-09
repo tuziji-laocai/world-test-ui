@@ -1,5 +1,4 @@
 import './style.css'
-import landJson from '../data/land-110m.json'
 import { GlobeApp } from './core/app'
 import { formatLat, formatLon, formatLonLat, type LandFile } from './core/geo'
 import { validatePlugin } from './core/plugin'
@@ -78,14 +77,16 @@ function syncNotice(refs: LayoutRefs, app: GlobeApp): void {
   refs.notice.hidden = false
 }
 
-function boot(): void {
+async function boot(): Promise<void> {
   const root = document.querySelector<HTMLDivElement>('#app')
   if (!root) throw new Error('#app is missing')
   const refs = createLayout(root)
 
+  const landJson = (await import('../data/land-50m.json')).default as unknown as LandFile
+
   let app: GlobeApp
   try {
-    app = new GlobeApp({ container: refs.stage, land: landJson as unknown as LandFile })
+    app = new GlobeApp({ container: refs.stage, land: landJson })
   } catch (error) {
     console.error(error)
     showFatal(refs)
@@ -272,4 +273,4 @@ function boot(): void {
   })
 }
 
-boot()
+void boot()

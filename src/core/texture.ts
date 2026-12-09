@@ -13,8 +13,8 @@ export interface LandTextureOptions {
  * translucent, so the far side of the globe remains faintly visible.
  */
 export function createLandCanvas(index: LandIndex, options: LandTextureOptions = {}): HTMLCanvasElement {
-  const width = options.width ?? 2048
-  const height = options.height ?? 1024
+  const width = options.width ?? 4096
+  const height = options.height ?? width / 2
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
@@ -30,8 +30,8 @@ export function createLandCanvas(index: LandIndex, options: LandTextureOptions =
   const y = (lat: number): number => ((90 - lat) / 180) * height
 
   ctx.fillStyle = options.land ?? 'rgba(205, 172, 112, 0.98)'
-  ctx.strokeStyle = options.coast ?? 'rgba(255, 233, 184, 0.5)'
-  ctx.lineWidth = Math.max(1, width / 1600)
+  ctx.strokeStyle = options.coast ?? 'rgba(255, 233, 184, 0.28)'
+  ctx.lineWidth = Math.max(1, width / 4096)
   ctx.lineJoin = 'round'
 
   for (const ring of index.rings) {

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Upgraded the land mask to Natural Earth 1:50m (0.05° quantised, ~1.4k rings) and the desktop texture to 4096×2048 for sharper coastlines.
+- Softened the coastline stroke and lowered far-side opacity so the front plates read more clearly.
+- Fixed inverted wheel zoom (scrolling up now zooms in) and double-click zoom direction.
+
+
 ### Added
 
 - Plugin contract with auto-discovery (`src/plugins/*.plugin.ts`), ordering, validation and per-plugin failure isolation.

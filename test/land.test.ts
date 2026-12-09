@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import landJson from '../data/land-110m.json'
+import landJson from '../data/land-50m.json'
 import { LandIndex, type LandFile } from '../src/core/geo'
 
 const land = landJson as unknown as LandFile
