@@ -24,6 +24,8 @@ export interface LayoutRefs {
   solarLocate: HTMLButtonElement
   topbarActions: HTMLElement
   dataBadge: HTMLElement
+  mode3d: HTMLButtonElement
+  mode2d: HTMLButtonElement
   sourceNote: HTMLElement
   notice: HTMLElement
   noticeText: HTMLElement
@@ -47,6 +49,10 @@ export function createLayout(root: HTMLElement): LayoutRefs {
           <span class="brand-cn">壳层地球</span>
         </div>
         <div class="topbar-right">
+          <div class="mode-switch" role="group" aria-label="视图模式">
+            <button type="button" id="mode-3d" aria-pressed="true">3D</button>
+            <button type="button" id="mode-2d" aria-pressed="false">2D</button>
+          </div>
           <span class="data-badge" id="data-badge" data-scope="schematic">示意数据 · 非官方</span>
           <span class="version">v0.1</span>
         </div>
@@ -143,6 +149,8 @@ export function createLayout(root: HTMLElement): LayoutRefs {
     solarLocate: must(root, '#solar-locate'),
     topbarActions: must(root, '.topbar-right'),
     dataBadge: must(root, '#data-badge'),
+    mode3d: must(root, '#mode-3d'),
+    mode2d: must(root, '#mode-2d'),
     sourceNote: must(root, '#source-note'),
     notice: must(root, '#notice'),
     noticeText: must(root, '#notice-text'),

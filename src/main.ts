@@ -13,6 +13,22 @@ import { createUiHost } from './ui/host'
 import { createLayout, type LayoutRefs } from './ui/layout'
 import { renderToolbar, updateToolbar } from './ui/toolbar'
 
+interface SavedView {
+  time?: string
+  speed?: string
+  tool?: string
+  layers?: Record<string, boolean>
+}
+
+function canUseWebGL(): boolean {
+  try {
+    const canvas = document.createElement('canvas')
+    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'))
+  } catch {
+    return false
+  }
+}
+
 function showFatal(
   refs: LayoutRefs,
   title = '无法启动地图',
@@ -88,9 +104,17 @@ async function boot(): Promise<void> {
 
   const landJson = (await import('../data/land-50m.json')).default as unknown as LandFile
 
-  const force2d =
-    new URLSearchParams(window.location.search).has('2d') ||
-    new URLSearchParams(window.location.search).get('mode') === '2d'
+  let savedView: SavedView | null = null
+  try {
+    const raw = sessionStorage.getItem('terrashell.view')
+    if (raw) savedView = JSON.parse(raw) as SavedView
+  } catch {
+    savedView = null
+  }
+
+  const webglAvailable = canUseWebGL()
+  const params = new URLSearchParams(window.location.search)
+  const force2d = params.has('2d') || params.get('mode') === '2d'
 
   let globe: GlobeApp | null = null
   if (!force2d) {
@@ -157,10 +181,13 @@ async function boot(): Promise<void> {
       return
     }
     app = flat
-    const badge = document.createElement('span')
-    badge.className = 'mode-badge'
-    badge.textContent = '2D 降级'
-    refs.topbarActions.append(badge)
+  }
+
+  const canSwitchTo3D = globe !== null || (force2d && webglAvailable)
+  if (savedView?.layers) {
+    for (const [id, visible] of Object.entries(savedView.layers)) {
+      app.setLayerVisible(id, visible)
+    }
   }
 
   const isFlat = globe === null
@@ -177,7 +204,9 @@ async function boot(): Promise<void> {
   let playing = false
   let timer: number | null = null
   let lastTick = 0
-  let speed = Number(refs.solarSpeed.value) || 1
+  let speed = Number(savedView?.speed)
+  if (![1, 60, 600].includes(speed)) speed = 1
+  refs.solarSpeed.value = String(speed)
 
   const solarTimeFormatter = new Intl.DateTimeFormat('zh-CN', {
     hour: '2-digit',
@@ -227,7 +256,8 @@ async function boot(): Promise<void> {
     }
   }
 
-  applyDate(new Date())
+  const savedTime = savedView?.time ? new Date(savedView.time) : null
+  applyDate(savedTime && !Number.isNaN(savedTime.getTime()) ? savedTime : new Date())
 
   refs.solarSlider.addEventListener('input', () => {
     setPlaying(false)
@@ -261,7 +291,55 @@ async function boot(): Promise<void> {
     app.setInitialView(currentSun.lon, currentSun.lat)
   })
 
+  const currentMode = globe ? '3d' : '2d'
+  refs.mode3d.classList.toggle('is-active', currentMode === '3d')
+  refs.mode2d.classList.toggle('is-active', currentMode === '2d')
+  refs.mode3d.setAttribute('aria-pressed', String(currentMode === '3d'))
+  refs.mode2d.setAttribute('aria-pressed', String(currentMode === '2d'))
+  if (!canSwitchTo3D) {
+    refs.mode3d.disabled = true
+    refs.mode3d.title = '当前环境没有可用的 WebGL'
+  }
+
+  const persistView = (): void => {
+    try {
+      const layers: Record<string, boolean> = {}
+      for (const layer of app.listLayers()) layers[layer.id] = layer.visible
+      sessionStorage.setItem(
+        'terrashell.view',
+        JSON.stringify({
+          time: currentDate.toISOString(),
+          speed: refs.solarSpeed.value,
+          tool: app.getActiveToolId(),
+          layers,
+        }),
+      )
+    } catch {
+      // Session storage can be unavailable in privacy modes.
+    }
+  }
+
+  const switchMode = (mode: '3d' | '2d'): void => {
+    if (mode === currentMode) return
+    if (mode === '3d' && !canSwitchTo3D) return
+    persistView()
+    const url = new URL(window.location.href)
+    if (mode === '2d') {
+      url.searchParams.set('2d', '1')
+    } else {
+      url.searchParams.delete('2d')
+      url.searchParams.delete('mode')
+    }
+    window.location.assign(url.toString())
+  }
+  refs.mode3d.addEventListener('click', () => switchMode('3d'))
+  refs.mode2d.addEventListener('click', () => switchMode('2d'))
+
   const tools = app.listTools()
+  const savedTool = savedView?.tool
+  if (savedTool && tools.some((tool) => tool.id === savedTool)) {
+    app.setTool(savedTool)
+  }
   renderToolbar(refs.toolbar, tools, app.getActiveToolId(), (id) => app.setTool(id))
   refs.toolHint.textContent =
     isFlat && app.getActiveToolId() === 'move'

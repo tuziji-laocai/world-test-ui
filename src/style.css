@@ -115,14 +115,34 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.mode-badge {
-  padding: 4px 10px;
-  border: 1px solid rgba(111, 194, 255, 0.35);
-  border-radius: 999px;
-  background: rgba(111, 194, 255, 0.08);
-  color: #9fd2ff;
-  font-size: 11px;
-  letter-spacing: 0.06em;
+.mode-switch {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: rgba(6, 12, 20, 0.5);
+}
+
+.mode-switch button {
+  padding: 3px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.mode-switch button.is-active {
+  background: rgba(111, 194, 255, 0.18);
+  color: #dff1ff;
+}
+
+.mode-switch button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 /* ---------------------------------------------------------------- tools */

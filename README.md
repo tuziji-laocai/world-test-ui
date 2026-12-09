@@ -79,7 +79,7 @@ pnpm new:plugin knowledge my-topic   # 知识数据包（JSON）
 
 ## 2D 降级视图
 
-WebGL 不可用时，页面自动切换到 Canvas 2D 的等距圆柱世界地图；也可以手动打开 `?2d` 强制查看。
+WebGL 不可用时，页面自动切换到 Canvas 2D 的等距圆柱世界地图。**右上角有 3D / 2D 切换**，也可以手动打开 `?2d` 强制查看；切换会保留当前太阳时间、图层、工具与播放速度。
 
 ![2D 降级视图](docs/assets/terra-flat.png)
 

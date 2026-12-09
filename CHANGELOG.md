@@ -24,6 +24,7 @@
 - Solar playback: play/pause, 1× real time, 60× and 600× speeds, second-precision clock, and slider synchronization.
 - Solar date picker: any date, preserves the time of day, and midnight rollover updates the date automatically.
 - 2D Canvas fallback (`MapBackend`): equirectangular map with pan/zoom, land/coast, graticule, plate boundaries, knowledge geometry, solar shading, select/query tools, layer panel and the same solar controls. Auto-switches when WebGL fails; `?2d` forces it. Shares data and detail building with the 3D view.
+- Header 3D / 2D switch with `sessionStorage` state restore for solar time, layers, active tool and playback speed; 3D is disabled when WebGL is unavailable.
 
 - PB2002 plate boundary layer with subduction zones highlighted, toggled from the footer.
 - Layer toggles are now generated from the registered layers, with a legend for boundaries.
