@@ -15,6 +15,7 @@ export interface LayoutRefs {
   layersClose: HTMLButtonElement
   legend: HTMLElement
   solarPoint: HTMLElement
+  solarDate: HTMLInputElement
   solarTime: HTMLElement
   solarSlider: HTMLInputElement
   solarPlay: HTMLButtonElement
@@ -58,7 +59,10 @@ export function createLayout(root: HTMLElement): LayoutRefs {
         <section class="solar-panel" id="solar-panel" aria-label="太阳直射点">
           <div class="solar-head"><span class="sun-dot" aria-hidden="true"></span><span>太阳直射点</span></div>
           <div class="solar-point" id="solar-point">—</div>
-          <div class="solar-time" id="solar-time">—</div>
+          <div class="solar-when">
+            <input type="date" class="solar-date" id="solar-date" aria-label="日期" />
+            <span class="solar-time" id="solar-time">—</span>
+          </div>
           <input type="range" class="solar-slider" id="solar-slider" min="0" max="1439" step="1" value="720" aria-label="当日时刻" />
           <div class="solar-controls">
             <button class="solar-btn solar-play" id="solar-play" type="button" aria-pressed="false">▶ 播放</button>
@@ -130,6 +134,7 @@ export function createLayout(root: HTMLElement): LayoutRefs {
     layersClose: must(root, '#layers-close'),
     legend: must(root, '#legend'),
     solarPoint: must(root, '#solar-point'),
+    solarDate: must(root, '#solar-date'),
     solarTime: must(root, '#solar-time'),
     solarSlider: must(root, '#solar-slider'),
     solarPlay: must(root, '#solar-play'),

@@ -22,6 +22,7 @@
 - Sample line/polygon entries (Himalaya, Sahara, Ring of Fire).
 - Solar day/night terminator: NOAA subsolar point, custom globe shader, sun marker, and a time-of-day slider with "now" and "locate the sun" actions.
 - Solar playback: play/pause, 1× real time, 60× and 600× speeds, second-precision clock, and slider synchronization.
+- Solar date picker: any date, preserves the time of day, and midnight rollover updates the date automatically.
 
 - PB2002 plate boundary layer with subduction zones highlighted, toggled from the footer.
 - Layer toggles are now generated from the registered layers, with a legend for boundaries.

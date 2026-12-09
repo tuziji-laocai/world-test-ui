@@ -258,10 +258,32 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.solar-when {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.solar-date {
+  min-width: 0;
+  padding: 2px 4px;
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 10px;
+}
+
 .solar-time {
-  margin-top: 2px;
   color: var(--muted);
   font-size: 10px;
+  white-space: nowrap;
+}
+
+[type='date']::-webkit-calendar-picker-indicator {
+  filter: invert(0.75);
+  cursor: pointer;
 }
 
 .solar-slider {

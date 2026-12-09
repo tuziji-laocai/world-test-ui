@@ -136,14 +136,14 @@ async function boot(): Promise<void> {
   let lastTick = 0
   let speed = Number(refs.solarSpeed.value) || 1
 
-  const solarFormatter = new Intl.DateTimeFormat('zh-CN', {
-    month: '2-digit',
-    day: '2-digit',
+  const solarTimeFormatter = new Intl.DateTimeFormat('zh-CN', {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
     hour12: false,
   })
+  const formatDateValue = (date: Date): string =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 
   const startOfDay = (date: Date): Date => {
     const copy = new Date(date)
@@ -157,7 +157,8 @@ async function boot(): Promise<void> {
     currentSun = point
     app.setSunAt(point)
     refs.solarPoint.textContent = `${formatLat(point.lat, 1)} · ${formatLon(point.lon, 1)}`
-    refs.solarTime.textContent = `${solarFormatter.format(currentDate)} 本地`
+    refs.solarTime.textContent = `${solarTimeFormatter.format(currentDate)} 本地`
+    refs.solarDate.value = formatDateValue(currentDate)
     refs.solarSlider.value = String(currentDate.getHours() * 60 + currentDate.getMinutes())
   }
 
@@ -193,6 +194,17 @@ async function boot(): Promise<void> {
   })
   refs.solarPlay.addEventListener('click', () => {
     setPlaying(!playing)
+  })
+  refs.solarDate.addEventListener('change', () => {
+    const [year, month, day] = refs.solarDate.value.split('-').map(Number)
+    if (!year || !month || !day) {
+      refs.solarDate.value = formatDateValue(currentDate)
+      return
+    }
+    setPlaying(false)
+    const next = new Date(currentDate)
+    next.setFullYear(year, month - 1, day)
+    applyDate(next)
   })
   refs.solarSpeed.addEventListener('change', () => {
     speed = Number(refs.solarSpeed.value) || 1
