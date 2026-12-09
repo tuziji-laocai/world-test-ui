@@ -185,11 +185,13 @@ function seedFor(code: string): number {
 }
 
 function terrain(lon: number, lat: number, prepared: PreparedPlate, seed: number): number {
-  const x = (lon - prepared.minLon) * 0.07
-  const y = (lat - prepared.minLat) * 0.07
-  const noise = fbm(x, y, seed)
-  const ridge = 0.5 + 0.5 * Math.sin((lon + lat * 0.6) * 0.05 + (seed % 97))
-  return Math.max(0, Math.min(1, 0.15 + noise * 0.65 + ridge * 0.2))
+  const spanLon = Math.max(1e-6, prepared.maxLon - prepared.minLon)
+  const spanLat = Math.max(1e-6, prepared.maxLat - prepared.minLat)
+  const u = (lon - prepared.minLon) / spanLon
+  const v = (lat - prepared.minLat) / spanLat
+  const noise = fbm(u * 4.5 + (seed % 13), v * 4.5 + (seed % 7), seed)
+  const ridge = 0.5 + 0.5 * Math.sin((u * 2 + v * 1.6) * Math.PI * 2 + (seed % 97))
+  return Math.max(0, Math.min(1, 0.12 + noise * 0.68 + ridge * 0.2))
 }
 
 export function drawPlatePlan(canvas: HTMLCanvasElement, plate: PlatePolygon): void {

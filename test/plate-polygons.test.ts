@@ -12,11 +12,12 @@ interface PlatePolygonFile {
 const data = polygonsJson as unknown as PlatePolygonFile
 
 describe('plate polygon data', () => {
-  it('declares provenance and contains the ten knowledge plates', () => {
+  it('declares provenance and contains major and small plates', () => {
     expect(data.kind).toBe('terrashell-plate-polygons')
     expect(data.license).toBe('ODC-BY-1.0')
     expect(data.plates).toHaveProperty('pacific-plate')
-    expect(Object.keys(data.plates)).toHaveLength(10)
+    expect(data.plates).toHaveProperty('caribbean-plate')
+    expect(Object.keys(data.plates)).toHaveLength(51)
   })
 
   it('keeps quantised rings in range', () => {

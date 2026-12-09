@@ -12,8 +12,8 @@
 - **Attribution**: Peter Bird (2003); Hugo Ahlenius, Nordpil.
 - **Changes made**: line coordinates quantised to 0.01°; consecutive duplicate
   points removed; segments grouped into `subduction` and generic `boundary`
-  using the `Type` field of the source GeoJSON. Plate polygons use the 10 major
-  plates, are quantised to 0.1°, and are used only for the in-app plate detail
-  window. No geometry was re-drawn.
+  using the `Type` field of the source GeoJSON. Plate polygons use 51 plates
+  (10 major plus 41 small plates), are quantised to 0.1°, and are used only for
+  the in-app plate detail window. No geometry was re-drawn.
 
 This notice must remain with any redistribution of the file.
