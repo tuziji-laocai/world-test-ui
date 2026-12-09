@@ -1,8 +1,8 @@
 # Third-party data notices
 
-## PB2002 plate boundaries
+## PB2002 plate boundaries and polygons
 
-- **Used in**: `data/plate-boundaries.json`
+- **Used in**: `data/plate-boundaries.json`, `data/plate-polygons.json`
 - **Model**: Bird, P. (2003), *An updated digital model of plate boundaries*,
   Geochemistry, Geophysics, Geosystems.
 - **GeoJSON collection**: [fraxen/tectonicplates](https://github.com/fraxen/tectonicplates)
@@ -12,6 +12,8 @@
 - **Attribution**: Peter Bird (2003); Hugo Ahlenius, Nordpil.
 - **Changes made**: line coordinates quantised to 0.01°; consecutive duplicate
   points removed; segments grouped into `subduction` and generic `boundary`
-  using the `Type` field of the source GeoJSON. No geometry was re-drawn.
+  using the `Type` field of the source GeoJSON. Plate polygons use the 10 major
+  plates, are quantised to 0.1°, and are used only for the in-app plate detail
+  window. No geometry was re-drawn.
 
 This notice must remain with any redistribution of the file.

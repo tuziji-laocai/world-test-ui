@@ -11,6 +11,7 @@ import { schematicViewpoint } from './viewpoints/schematic'
 import { renderDetails } from './ui/details'
 import { createUiHost } from './ui/host'
 import { createLayout, type LayoutRefs } from './ui/layout'
+import { closePlateModal, hasPlate, openPlateModal } from './ui/plateModal'
 import { renderToolbar, updateToolbar } from './ui/toolbar'
 
 interface SavedView {
@@ -357,7 +358,14 @@ async function boot(): Promise<void> {
         ? '拖拽平移 · 滚轮缩放 · 双击放大'
         : (tool?.hint ?? '')
   })
-  app.events.on('details:change', ({ details }) => renderDetails(refs, details))
+  app.events.on('details:change', ({ details }) => {
+    renderDetails(refs, details)
+    if (details?.featureId && hasPlate(details.featureId)) {
+      openPlateModal(details.featureId, details.title, details.note)
+    } else {
+      closePlateModal()
+    }
+  })
   app.events.on('hover', ({ point, feature }) => {
     if (!point) {
       refs.coordReadout.textContent = ''

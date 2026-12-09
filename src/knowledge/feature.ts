@@ -22,6 +22,7 @@ export function featureForEntry(entry: KnowledgeEntry): MapFeature {
       kind: 'knowledge',
       rows,
       note: `${entry.summary}\n来源：${entry.source}`,
+      featureId: entry.id,
     },
   }
 }

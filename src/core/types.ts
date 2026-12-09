@@ -13,6 +13,8 @@ export interface DetailsModel {
   kind: DetailsKind
   rows: DetailsRow[]
   note?: string
+  /** Set for knowledge entries; used to open a richer detail view. */
+  featureId?: string
 }
 
 /** A clickable object on the globe, e.g. a knowledge entry. */

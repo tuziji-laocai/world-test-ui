@@ -27,6 +27,14 @@
 - 仅用于演示知识条目的数据结构与分类字段，**不是权威资料**。
 - 每条都带 `source` 字段，正式收录需替换为可核查来源。
 
+### `data/plate-polygons.json`
+
+- **来源**：PB2002 板块多边形（Bird, 2003），GeoJSON 集合来自
+  [fraxen/tectonicplates](https://github.com/fraxen/tectonicplates)。
+- **许可**：**ODC-BY 1.0**，完整声明见 [THIRD_PARTY.md](THIRD_PARTY.md)。
+- **处理**：仅保留知识包中的 10 个主要板块，坐标量化到 0.1°，用于板块详情窗口的平面轮廓；不作为测量数据。
+- **规模**：约 69 KB。
+
 ### `data/knowledge/plates.json`
 
 - 10 个主要构造板块的简介、代表点、类型与常见近似面积。

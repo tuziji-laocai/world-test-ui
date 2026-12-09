@@ -27,6 +27,7 @@ describe('shared place and feature detail', () => {
     expect(feature.details.title).toBe('喜马拉雅山脉')
     expect(feature.details.rows.map((row) => row.label)).toContain('纬度')
     expect(feature.details.note).toContain('来源')
+    expect(feature.details.featureId).toBe('himalaya')
   })
 
   it('adds a geometry row for line and polygon entries', () => {

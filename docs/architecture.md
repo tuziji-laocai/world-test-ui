@@ -18,6 +18,7 @@ terra-shell/
 │  ├─ layers/          # graticule.ts、plateBoundaries.ts
 │  ├─ tools/           # builtin.ts、measure.ts
 │  ├─ knowledge/       # 知识类型、校验、数据包 loader
+│  ├─ plates/          # 板块多边形数据与类型
 │  ├─ viewpoints/      # 示意视角包
 │  ├─ ui/              # 布局、工具栏、详情卡、插件 UI 插槽
 │  └─ main.ts          # 启动、加载插件、绑定 UI
@@ -67,6 +68,12 @@ src/plugins/*.plugin.ts
 - 与 3D 共用 `data/knowledge/*.json`、`subsolarPoint`、日期/时间/播放控制与详情构建。
 - 右上角 3D / 2D 切换会先把当前太阳时间、图层、工具、速度写入 `sessionStorage`，再带 `?2d` 重新加载；返回时恢复这些状态。WebGL 不可用时 3D 按钮置灰。
 - 限制：没有测距/标记编辑；没有 3D 倾斜；线段命中在投影缝附近可能偏差。
+
+## 板块详情
+
+- `data/plate-polygons.json` 保存 10 个主要板块的 PB2002 轮廓（0.1° 量化，ODC-BY）。
+- 知识条目的 `DetailsModel.featureId` 命中板块时，`main.ts` 自动打开 `plateModal`。
+- 平面图按板块中心展开经度，避免跨 180° 的轮廓断裂；等高线是高程场（分形噪声）在板块轮廓内裁剪后生成的示意，不来自真实 DEM。
 
 ## 数据流
 
