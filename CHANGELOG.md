@@ -27,7 +27,7 @@
 - Header 3D / 2D switch with `sessionStorage` state restore for solar time, layers, active tool and playback speed; 3D is disabled when WebGL is unavailable.
 - Tectonic plate knowledge pack: 10 major plates with type, approximate area, representative point and boundary notes; new `构造板块` layer in both 3D and 2D.
 - Plate detail modal: clicking a plate marker opens a flat PB2002 outline map plus a procedurally generated schematic contour image (clearly labelled as non-real elevation); works in 3D and 2D.
-- Small plates: 41 additional PB2002 small plates (Caribbean, Cocos, Juan de Fuca, Scotia, etc.) in a separate `小板块` layer; all 51 plates have plan/contour detail and marker click support.
+- Small plates: 41 additional PB2002 small plates (Caribbean, Cocos, Juan de Fuca, Scotia, etc.); all 51 plates share the `构造板块` layer and have plan/contour detail and marker click support. Small plates use the second-level category `小板块`.
 
 - PB2002 plate boundary layer with subduction zones highlighted, toggled from the footer.
 - Layer toggles are now generated from the registered layers, with a legend for boundaries.

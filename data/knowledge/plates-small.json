@@ -5,8 +5,8 @@
       "id": "amur-plate",
       "name": "阿穆尔板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": 125.07,
@@ -24,8 +24,8 @@
       "id": "altiplano-plate",
       "name": "阿尔蒂普拉诺板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": -69.39,
@@ -43,8 +43,8 @@
       "id": "aegean-sea-plate",
       "name": "爱琴海板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": 25.05,
@@ -62,8 +62,8 @@
       "id": "anatolia-plate",
       "name": "安纳托利亚板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": 32.92,
@@ -81,8 +81,8 @@
       "id": "birds-head-plate",
       "name": "鸟头板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": 132,
@@ -100,8 +100,8 @@
       "id": "balmoral-reef-plate",
       "name": "巴尔莫拉尔礁板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": 175.86,
@@ -119,8 +119,8 @@
       "id": "banda-sea-plate",
       "name": "班达海板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": 125.71,
@@ -138,8 +138,8 @@
       "id": "burma-plate",
       "name": "缅甸板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": 93.97,
@@ -157,8 +157,8 @@
       "id": "caribbean-plate",
       "name": "加勒比板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": -73.14,
@@ -176,8 +176,8 @@
       "id": "caroline-plate",
       "name": "卡罗琳板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": 140.56,
@@ -195,8 +195,8 @@
       "id": "cocos-plate",
       "name": "科科斯板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": -94.73,
@@ -214,8 +214,8 @@
       "id": "conway-reef-plate",
       "name": "康威礁板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": 174.75,
@@ -233,8 +233,8 @@
       "id": "easter-plate",
       "name": "复活节板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": -113.94,
@@ -252,8 +252,8 @@
       "id": "futuna-plate",
       "name": "富图纳板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": -177.85,
@@ -271,8 +271,8 @@
       "id": "galapagos-plate",
       "name": "加拉帕戈斯板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": -101.69,
@@ -290,8 +290,8 @@
       "id": "juan-de-fuca-plate",
       "name": "胡安·德富卡板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": -127.62,
@@ -309,8 +309,8 @@
       "id": "juan-fernandez-plate",
       "name": "胡安·费尔南德斯板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": -110.92,
@@ -328,8 +328,8 @@
       "id": "kermadec-plate",
       "name": "克马德克板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": -177.71,
@@ -347,8 +347,8 @@
       "id": "mariana-plate",
       "name": "马里亚纳板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": 145.44,
@@ -366,8 +366,8 @@
       "id": "manus-plate",
       "name": "马努斯板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": 150.48,
@@ -385,8 +385,8 @@
       "id": "maoke-plate",
       "name": "毛克板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": 138.15,
@@ -404,8 +404,8 @@
       "id": "molucca-sea-plate",
       "name": "摩鹿加海板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": 123.48,
@@ -423,8 +423,8 @@
       "id": "north-bismarck-plate",
       "name": "北俾斯麦板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": 148.64,
@@ -442,8 +442,8 @@
       "id": "north-andes-plate",
       "name": "北安第斯板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": -75.21,
@@ -461,8 +461,8 @@
       "id": "new-hebrides-plate",
       "name": "新赫布里底板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": 170.46,
@@ -480,8 +480,8 @@
       "id": "niuafoou-plate",
       "name": "纽阿福欧板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": -175.66,
@@ -499,8 +499,8 @@
       "id": "okhotsk-plate",
       "name": "鄂霍次克板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": 150.25,
@@ -518,8 +518,8 @@
       "id": "okinawa-plate",
       "name": "冲绳板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": 128.04,
@@ -537,8 +537,8 @@
       "id": "panama-plate",
       "name": "巴拿马板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": -81.11,
@@ -556,8 +556,8 @@
       "id": "rivera-plate",
       "name": "里维拉板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": -107.39,
@@ -575,8 +575,8 @@
       "id": "south-bismarck-plate",
       "name": "南俾斯麦板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": 148.73,
@@ -594,8 +594,8 @@
       "id": "scotia-plate",
       "name": "斯科舍板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": -49.98,
@@ -613,8 +613,8 @@
       "id": "shetland-plate",
       "name": "设得兰板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": -59.08,
@@ -632,8 +632,8 @@
       "id": "somalia-plate",
       "name": "索马里板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": 48.17,
@@ -651,8 +651,8 @@
       "id": "solomon-sea-plate",
       "name": "所罗门海板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": 152.52,
@@ -670,8 +670,8 @@
       "id": "sunda-plate",
       "name": "巽他板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": 111.12,
@@ -689,8 +689,8 @@
       "id": "sandwich-plate",
       "name": "桑威奇板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": -27.35,
@@ -708,8 +708,8 @@
       "id": "timor-plate",
       "name": "帝汶板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": 125.79,
@@ -727,8 +727,8 @@
       "id": "tonga-plate",
       "name": "汤加板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": -174.46,
@@ -746,8 +746,8 @@
       "id": "woodlark-plate",
       "name": "伍德拉克板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": 146.88,
@@ -765,8 +765,8 @@
       "id": "yangtze-plate",
       "name": "扬子板块",
       "categoryPath": [
-        "小板块",
-        "微板块"
+        "构造板块",
+        "小板块"
       ],
       "location": {
         "lon": 116.24,

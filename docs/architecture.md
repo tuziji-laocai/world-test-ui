@@ -72,7 +72,7 @@ src/plugins/*.plugin.ts
 ## 板块详情
 
 - `data/plate-polygons.json` 保存 51 个板块（10 个主要 + 41 个小板块）的 PB2002 轮廓（0.1° 量化，ODC-BY）。
-- 主要板块在「构造板块」图层，小板块在「小板块」图层；知识条目的 `DetailsModel.featureId` 命中板块时，`main.ts` 自动打开 `plateModal`。
+- 全部 51 个板块在同一个「构造板块」图层；小板块用二级分类「小板块」区分。知识条目的 `DetailsModel.featureId` 命中板块时，`main.ts` 自动打开 `plateModal`。
 - 平面图按板块中心展开经度，避免跨 180° 的轮廓断裂；等高线是高程场（分形噪声）在板块轮廓内裁剪后生成的示意，不来自真实 DEM。
 
 ## 数据流
