@@ -2,15 +2,13 @@ import * as THREE from 'three'
 import { Emitter } from './events'
 import {
   LandIndex,
-  formatLat,
-  formatLon,
-  isEastern,
-  isNorthern,
   lonLatToVec3,
   vec3ToLonLat,
   type LandFile,
   type LonLat,
 } from './geo'
+import type { MapBackend } from './backend'
+import { describePlace } from './place'
 import { createLandCanvas } from './texture'
 import type {
   DetailsModel,
@@ -65,7 +63,7 @@ function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value))
 }
 
-export class GlobeApp {
+export class GlobeApp implements MapBackend {
   readonly events = new Emitter()
   readonly land: LandIndex
 
@@ -373,21 +371,7 @@ export class GlobeApp {
   }
 
   describePlace(point: LonLat): DetailsModel {
-    const land = this.land.isLand(point.lon, point.lat)
-    const hemisphere = `${isNorthern(point.lat) ? '北' : '南'}半球 · ${
-      isEastern(point.lon) ? '东' : '西'
-    }经`
-    return {
-      title: land ? '陆壳' : '洋壳',
-      kind: 'place',
-      rows: [
-        { label: '纬度', value: formatLat(point.lat) },
-        { label: '经度', value: formatLon(point.lon) },
-        { label: '壳类型', value: land ? '大陆地壳' : '海洋地壳' },
-        { label: '半球', value: hemisphere },
-      ],
-      note: '示意数据 · 非官方地图',
-    }
+    return describePlace(point, this.land)
   }
 
   orbit(dx: number, dy: number): void {

@@ -115,6 +115,16 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.mode-badge {
+  padding: 4px 10px;
+  border: 1px solid rgba(111, 194, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(111, 194, 255, 0.08);
+  color: #9fd2ff;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
 /* ---------------------------------------------------------------- tools */
 
 .toolbar {
@@ -199,7 +209,8 @@ body {
   background: radial-gradient(circle at 50% 50%, rgba(64, 132, 216, 0.18), transparent 56%);
 }
 
-.globe-canvas {
+.globe-canvas,
+.flat-canvas {
   position: absolute;
   inset: 0;
   display: block;

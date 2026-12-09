@@ -1,7 +1,8 @@
 import * as THREE from 'three'
-import { formatLat, formatLon, lonLatToVec3 } from '../core/geo'
+import { lonLatToVec3 } from '../core/geo'
 import type { LayerPlugin, MapFeature } from '../core/types'
-import type { KnowledgeEntry, KnowledgeGeometry, Position } from '../knowledge/types'
+import { featureForEntry } from '../knowledge/feature'
+import type { KnowledgeEntry, Position } from '../knowledge/types'
 
 const DOT_RADIUS = 0.012
 const HIT_RADIUS = 0.026
@@ -9,30 +10,6 @@ const LINE_RADIUS = 1.012
 const FILL_RADIUS = 1.015
 const OUTLINE_RADIUS = 1.016
 const MAX_EDGE_STEP_DEG = 2
-
-function geometryLabel(geometry: KnowledgeGeometry): string {
-  return geometry.type === 'LineString' || geometry.type === 'MultiLineString' ? '线' : '面'
-}
-
-function featureFor(entry: KnowledgeEntry): MapFeature {
-  const rows = [{ label: '分类', value: entry.categoryPath.join(' / ') }]
-  if (entry.location) {
-    rows.push({ label: '纬度', value: formatLat(entry.location.lat) })
-    rows.push({ label: '经度', value: formatLon(entry.location.lon) })
-  }
-  if (entry.geometry) rows.push({ label: '几何', value: geometryLabel(entry.geometry) })
-
-  return {
-    id: entry.id,
-    lonLat: entry.location,
-    details: {
-      title: entry.name,
-      kind: 'knowledge',
-      rows,
-      note: `${entry.summary}\n来源：${entry.source}`,
-    },
-  }
-}
 
 /** Interpolate one lon/lat edge; the end point is excluded. */
 function densifyEdge(
@@ -301,7 +278,7 @@ export function createKnowledgeLayer(
       const pickables: THREE.Object3D[] = []
 
       for (const entry of entries) {
-        const feature = featureFor(entry)
+        const feature = featureForEntry(entry)
         if (entry.location) addPoint(group, pickables, entry, color, feature)
         if (entry.geometry) {
           const geometry = entry.geometry

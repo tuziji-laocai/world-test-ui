@@ -1,9 +1,13 @@
 import './style.css'
+import { APP_CONFIG } from './config'
 import { GlobeApp } from './core/app'
+import type { MapBackend } from './core/backend'
+import type { FlatMapApp } from './core/flatMap'
 import { formatLat, formatLon, formatLonLat, type LandFile } from './core/geo'
 import { validatePlugin } from './core/plugin'
 import { subsolarPoint } from './core/solar'
 import { plugins } from './plugins'
+import { schematicViewpoint } from './viewpoints/schematic'
 import { renderDetails } from './ui/details'
 import { createUiHost } from './ui/host'
 import { createLayout, type LayoutRefs } from './ui/layout'
@@ -11,8 +15,8 @@ import { renderToolbar, updateToolbar } from './ui/toolbar'
 
 function showFatal(
   refs: LayoutRefs,
-  title = '无法启动 3D 地球',
-  detail = '当前浏览器没有可用的 WebGL。2D 降级视图计划在 v0.2 提供。',
+  title = '无法启动地图',
+  detail = '3D 与 2D 渲染都不可用，请检查浏览器设置。',
 ): void {
   const box = document.createElement('div')
   box.className = 'fatal'
@@ -24,7 +28,7 @@ function showFatal(
   refs.stage.append(box)
 }
 
-function renderLayerPanel(refs: LayoutRefs, app: GlobeApp): void {
+function renderLayerPanel(refs: LayoutRefs, app: MapBackend): void {
   const layers = app.listLayers()
   refs.layersCount.textContent = String(layers.length)
   const items = layers.map((layer) => {
@@ -54,12 +58,12 @@ function setLayersOpen(refs: LayoutRefs, open: boolean): void {
   refs.layersButton.setAttribute('aria-expanded', String(open))
 }
 
-function syncLegend(refs: LayoutRefs, app: GlobeApp): void {
+function syncLegend(refs: LayoutRefs, app: MapBackend): void {
   const plate = app.listLayers().find((layer) => layer.id === 'plate-boundaries')
   refs.legend.hidden = !plate?.visible
 }
 
-function syncViewpoint(refs: LayoutRefs, app: GlobeApp): void {
+function syncViewpoint(refs: LayoutRefs, app: MapBackend): void {
   const pack = app.getViewpoint()
   refs.dataBadge.textContent = pack?.scope === 'official' ? '官方标准地图' : '示意数据 · 非官方'
   refs.dataBadge.dataset.scope = pack?.scope ?? 'schematic'
@@ -67,7 +71,7 @@ function syncViewpoint(refs: LayoutRefs, app: GlobeApp): void {
   refs.sourceNote.title = pack?.source ?? ''
 }
 
-function syncNotice(refs: LayoutRefs, app: GlobeApp): void {
+function syncNotice(refs: LayoutRefs, app: MapBackend): void {
   const text = app.getViewpoint()?.notice ?? ''
   if (!text) {
     refs.notice.hidden = true
@@ -84,49 +88,88 @@ async function boot(): Promise<void> {
 
   const landJson = (await import('../data/land-50m.json')).default as unknown as LandFile
 
-  let app: GlobeApp
-  try {
-    app = new GlobeApp({ container: refs.stage, land: landJson })
-  } catch (error) {
-    console.error(error)
-    showFatal(refs)
-    return
-  }
+  const force2d =
+    new URLSearchParams(window.location.search).has('2d') ||
+    new URLSearchParams(window.location.search).get('mode') === '2d'
 
-  const ui = createUiHost(refs)
-  const seen = new Set<string>()
-  const validPlugins = []
-  for (const plugin of plugins) {
-    const errors = validatePlugin(plugin)
-    if (errors.length > 0) {
-      console.error(`[plugins] skip ${plugin.id || '(no id)'}:`, errors)
-      continue
-    }
-    if (seen.has(plugin.id)) {
-      console.error(`[plugins] duplicate id, keeping the first: ${plugin.id}`)
-      continue
-    }
-    seen.add(plugin.id)
-    validPlugins.push(plugin)
-  }
-
-  let loaded = 0
-  for (const plugin of validPlugins) {
+  let globe: GlobeApp | null = null
+  if (!force2d) {
     try {
-      plugin.setup({ app, ui })
-      loaded += 1
+      globe = new GlobeApp({ container: refs.stage, land: landJson })
     } catch (error) {
-      console.error(`[plugins] ${plugin.id} failed to set up`, error)
+      console.warn('[globe] WebGL unavailable, falling back to 2D', error)
     }
   }
 
-  if (loaded === 0) {
-    showFatal(refs, '没有加载到任何插件', '检查 src/plugins/*.plugin.ts 的默认导出与 setup()。')
-    return
+  let app: MapBackend
+  if (globe) {
+    app = globe
+    const ui = createUiHost(refs)
+    const seen = new Set<string>()
+    const validPlugins = []
+    for (const plugin of plugins) {
+      const errors = validatePlugin(plugin)
+      if (errors.length > 0) {
+        console.error(`[plugins] skip ${plugin.id || '(no id)'}:`, errors)
+        continue
+      }
+      if (seen.has(plugin.id)) {
+        console.error(`[plugins] duplicate id, keeping the first: ${plugin.id}`)
+        continue
+      }
+      seen.add(plugin.id)
+      validPlugins.push(plugin)
+    }
+
+    let loaded = 0
+    for (const plugin of validPlugins) {
+      try {
+        plugin.setup({ app: globe, ui })
+        loaded += 1
+      } catch (error) {
+        console.error(`[plugins] ${plugin.id} failed to set up`, error)
+      }
+    }
+
+    if (loaded === 0) {
+      showFatal(
+        refs,
+        '没有加载到任何插件',
+        '检查 src/plugins/*.plugin.ts 的默认导出与 setup()。',
+      )
+      return
+    }
+  } else {
+    let flat: FlatMapApp
+    try {
+      const { FlatMapApp: Flat } = await import('./core/flatMap')
+      flat = new Flat({
+        container: refs.stage,
+        land: landJson,
+        viewpoint: {
+          ...schematicViewpoint,
+          notice: APP_CONFIG.boundaryNotice || schematicViewpoint.notice,
+        },
+      })
+    } catch (error) {
+      console.error(error)
+      showFatal(refs)
+      return
+    }
+    app = flat
+    const badge = document.createElement('span')
+    badge.className = 'mode-badge'
+    badge.textContent = '2D 降级'
+    refs.topbarActions.append(badge)
+  }
+
+  const isFlat = globe === null
+  if (isFlat) {
+    refs.stageHint.textContent = '拖拽平移 · 滚轮缩放'
   }
 
   if (import.meta.env.DEV) {
-    ;(window as unknown as { __TERRASHELL__?: GlobeApp }).__TERRASHELL__ = app
+    ;(window as unknown as { __TERRASHELL__?: MapBackend }).__TERRASHELL__ = app
   }
 
   let currentSun = { lon: 0, lat: 0 }
@@ -220,14 +263,21 @@ async function boot(): Promise<void> {
 
   const tools = app.listTools()
   renderToolbar(refs.toolbar, tools, app.getActiveToolId(), (id) => app.setTool(id))
-  refs.toolHint.textContent = tools.find((tool) => tool.id === app.getActiveToolId())?.hint ?? ''
+  refs.toolHint.textContent =
+    isFlat && app.getActiveToolId() === 'move'
+      ? '拖拽平移 · 滚轮缩放 · 双击放大'
+      : (tools.find((tool) => tool.id === app.getActiveToolId())?.hint ?? '')
   renderLayerPanel(refs, app)
   syncViewpoint(refs, app)
   syncNotice(refs, app)
 
   app.events.on('tool:change', ({ id }) => {
     updateToolbar(refs.toolbar, id)
-    refs.toolHint.textContent = app.listTools().find((tool) => tool.id === id)?.hint ?? ''
+    const tool = app.listTools().find((item) => item.id === id)
+    refs.toolHint.textContent =
+      isFlat && id === 'move'
+        ? '拖拽平移 · 滚轮缩放 · 双击放大'
+        : (tool?.hint ?? '')
   })
   app.events.on('details:change', ({ details }) => renderDetails(refs, details))
   app.events.on('hover', ({ point, feature }) => {

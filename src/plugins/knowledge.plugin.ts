@@ -1,23 +1,12 @@
 import { APP_CONFIG } from '../config'
 import { definePlugin } from '../core/plugin'
-import { loadKnowledgePacks, type KnowledgePack } from '../knowledge/loader'
-import type { KnowledgeDataset } from '../knowledge/types'
+import { knowledgePacks } from '../knowledge/packs'
 import { createKnowledgeLayer } from '../layers/knowledge'
 
 /**
- * Data-pack discovery: drop a JSON file in data/knowledge/ and its top-level
- * categories become layers automatically. No source edit, no registration list.
+ * Data-pack discovery is shared with the 2D fallback via knowledge/packs.ts.
+ * Each top-level category becomes a layer.
  */
-const modules = import.meta.glob<{ default: KnowledgeDataset }>('../../data/knowledge/*.json', {
-  eager: true,
-})
-
-const packs: KnowledgePack[] = Object.entries(modules).map(([path, module]) => ({
-  name: path.split('/').pop() ?? path,
-  dataset: module.default,
-}))
-
-const loaded = loadKnowledgePacks(packs)
 
 export default definePlugin({
   id: 'layer.knowledge',
@@ -26,8 +15,8 @@ export default definePlugin({
   order: 40,
   setup({ app }) {
     if (!APP_CONFIG.showKnowledgeLayers) return
-    for (const error of loaded.errors) console.error('[knowledge]', error)
-    for (const group of loaded.groups) {
+    for (const error of knowledgePacks.errors) console.error('[knowledge]', error)
+    for (const group of knowledgePacks.groups) {
       app.registerLayer(createKnowledgeLayer(group.category, group.entries, group.color))
     }
   },
