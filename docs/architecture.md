@@ -73,7 +73,7 @@ src/plugins/*.plugin.ts
 
 - **面片与标签**：3D 用 2048×1024 的等距圆柱 Canvas 纹理贴到 1.002 半径球面，主要板块用 Sprite 标签；2D 直接画在同一条 Canvas 上。颜色按主要/小板块区分，选中板块用金色高亮。
 - **点击**：3D 的 `plateHit` 透明球面把任意板块区域点击反查为 `plateAt()`；2D 用点在多边形内判定。标记、知识线/面/边界优先于面片命中。
-- **数据**：`data/plate-polygons.json` 保存 51 个板块轮廓；`data/plate-meta.json` 提供类型、面积、相邻板块与欧拉极；`data/plate-content.json` 提供 10 个主要板块 + 8 个代表小板块的文献摘要；`data/knowledge/plates*.json` 提供代表点与简介。其余小板块的 modal 使用结构化摘要并标注专题文献待补充。
+- **数据**：`data/plate-polygons.json` 保存 51 个板块轮廓；`data/plate-meta.json` 提供类型、面积、相邻板块与欧拉极；`data/plate-content.json` 提供 51 个板块（10 主要 + 41 小）的文献摘要；`data/knowledge/plates*.json` 提供代表点与简介。若某板块没有文献条目，modal 会回退到结构化摘要。
 - **边界**：`data/plate-boundaries.json` 的 241 段带 `type`（divergent/convergent/transform）、`class`、`lengthKm`、`plateA/B`；3D/2D 按类型着色，点击弹出边界详情。
 - **UI**：同一「构造板块」图层，主要/小板块不同标记；图层面板显示条目计数；「板块列表」支持搜索/筛选，选中后定位并打开详情。
 - 平面图按板块中心展开经度，避免跨 180° 的轮廓断裂；等高线是高程场（分形噪声）在板块轮廓内裁剪后生成的示意，不来自真实 DEM。

@@ -676,6 +676,1089 @@
           "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
         }
       ]
+    },
+    "altiplano-plate": {
+      "lithosphere": "大陆型",
+      "crust": "强烈增厚的安第斯大陆地壳，包含元古代基底、古生代—中生代沉积和新生代火山岩。",
+      "overview": [
+        "阿尔蒂普拉诺板块是 PB2002 板块模型中的小型板块，位于南美安第斯中段，覆盖玻利维亚、秘鲁南部和智利北部的高原地区。",
+        "它与纳斯卡板块、南美板块相邻；西侧受纳斯卡板块俯冲影响，东侧与南美板块过渡。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "阿尔蒂普拉诺高原平均海拔约 3.7 km，是仅次于青藏高原的世界第二大高原。",
+        "地壳缩短、增厚和岩浆活动与纳斯卡板块俯冲、南美板块挤压密切相关。",
+        "高原内部发育乌尤尼盐沼、的喀喀湖和众多上新世—第四纪火山。"
+      ],
+      "boundaries": [
+        "西侧受纳斯卡板块俯冲影响，东侧与南美板块过渡。",
+        "边界以挤压、走滑和地壳缩短为主，是安第斯造山带的一部分。"
+      ],
+      "motion": "随南美板块整体向西运动，局部因安第斯地壳缩短而显著变形；具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · This Dynamic Earth — Understanding plate motions",
+          "url": "https://pubs.usgs.gov/gip/dynamic/understanding.html"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "aegean-sea-plate": {
+      "lithosphere": "大陆型",
+      "crust": "以爱琴海地区的减薄大陆地壳为主，包含 Hellenic 弧后盆地和多个伸展盆地。",
+      "overview": [
+        "爱琴海板块是 PB2002 板块模型中的小型板块，位于东地中海的爱琴海及希腊地区。",
+        "它与非洲板块、安纳托利亚板块、欧亚板块相邻；南侧：Hellenic 俯冲带，非洲板块俯冲。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "爱琴海地区是大陆伸展的典型区域，地壳被一系列近东西向正断层拉薄。",
+        "南侧 Hellenic 俯冲带使非洲板块向欧亚板块之下俯冲，形成 Hellenic 火山弧。",
+        "北安纳托利亚断层和东安纳托利亚断层调节爱琴海块体向西挤出。"
+      ],
+      "boundaries": [
+        "南侧：Hellenic 俯冲带，非洲板块俯冲。",
+        "北侧：北安纳托利亚断层，与欧亚/安纳托利亚块体走滑。",
+        "东侧：与安纳托利亚板块的转换/伸展边界。"
+      ],
+      "motion": "整体向西南/西运动，是安纳托利亚块体向西挤出的一部分；具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · This Dynamic Earth — Understanding plate motions",
+          "url": "https://pubs.usgs.gov/gip/dynamic/understanding.html"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "anatolia-plate": {
+      "lithosphere": "大陆型",
+      "crust": "以安纳托利亚大陆地壳为主，包含古特提斯和新特提斯造山带及年轻盆地。",
+      "overview": [
+        "安纳托利亚板块是 PB2002 板块模型中的小型板块，位于土耳其安纳托利亚及周边。",
+        "它与爱琴海板块、非洲板块、阿拉伯板块、欧亚板块相邻；北侧：北安纳托利亚断层，与欧亚板块走滑。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "安纳托利亚块体在阿拉伯板块碰撞的驱动下向西挤出。",
+        "北安纳托利亚断层是右旋走滑边界，历史上多次发生大地震。",
+        "东安纳托利亚断层为左旋走滑，与阿拉伯板块的碰撞相关。"
+      ],
+      "boundaries": [
+        "北侧：北安纳托利亚断层，与欧亚板块走滑。",
+        "东侧：东安纳托利亚断层，与阿拉伯板块碰撞/走滑。",
+        "南侧：塞浦路斯弧和 Hellenic 弧的俯冲系统。"
+      ],
+      "motion": "整体向西挤出，约 2 cm/年量级；具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · This Dynamic Earth — Understanding plate motions",
+          "url": "https://pubs.usgs.gov/gip/dynamic/understanding.html"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "birds-head-plate": {
+      "lithosphere": "混合型",
+      "crust": "包含新几内亚大陆边缘、蛇绿岩带和弧前/弧后盆地。",
+      "overview": [
+        "鸟头板块是 PB2002 板块模型中的小型板块，位于西新几内亚鸟头半岛及周边。",
+        "它与班达海板块、卡罗琳板块、印度-澳大利亚板块、毛克板块、摩鹿加海板块、菲律宾海板块、巽他板块、伍德拉克板块相邻；南侧：与印度-澳大利亚板块的碰撞/走滑。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "鸟头板块位于澳大利亚板块与太平洋板块的复杂碰撞带。",
+        "Sorong 断层和 Lengguru 褶皱带记录了新生代碰撞与走滑。",
+        "北侧与卡罗琳、菲律宾海板块的俯冲/走滑边界活跃。"
+      ],
+      "boundaries": [
+        "南侧：与印度-澳大利亚板块的碰撞/走滑。",
+        "北侧/东侧：与卡罗琳、菲律宾海、伍德拉克等板块的俯冲或走滑。",
+        "西侧：与摩鹿加海、班达海板块相邻。"
+      ],
+      "motion": "相对澳大利亚板块向北/西运动，边界以斜向汇聚为主；具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · Seismotectonics of the Philippine Sea",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000pv4c/executive"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "balmoral-reef-plate": {
+      "lithosphere": "大洋型",
+      "crust": "以北斐济海盆的年轻洋壳和洋底高原碎片为主。",
+      "overview": [
+        "巴尔莫拉尔礁板块是 PB2002 板块模型中的小型板块，位于西南太平洋、北斐济海盆一带。",
+        "它与康威礁板块、印度-澳大利亚板块、新赫布里底板块、太平洋板块相邻；以转换断层和扩张中心为主，局部与俯冲带相接。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "巴尔莫拉尔礁板块位于北斐济海盆的复杂扩张-转换体系中。",
+        "周围与太平洋、印度-澳大利亚、新赫布里底和康威礁板块相邻。",
+        "该区是研究弧后盆地扩张与转换断层相互作用的天然实验室。"
+      ],
+      "boundaries": [
+        "以转换断层和扩张中心为主，局部与俯冲带相接。",
+        "与太平洋板块、印度-澳大利亚板块的边界多为走滑/扩张。"
+      ],
+      "motion": "相对太平洋和澳大利亚板块发生小幅度旋转/平移；具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        },
+        {
+          "label": "Argus et al. (2011), NNR-MORVEL56",
+          "url": "https://doi.org/10.1029/2011GC003751"
+        }
+      ]
+    },
+    "banda-sea-plate": {
+      "lithosphere": "混合型",
+      "crust": "包含班达海弧后洋壳、岛弧火山岩和澳大利亚被动边缘的陆壳碎片。",
+      "overview": [
+        "班达海板块是 PB2002 板块模型中的小型板块，位于东印度尼西亚班达海及班达弧地区。",
+        "它与鸟头板块、印度-澳大利亚板块、摩鹿加海板块、巽他板块、帝汶板块相邻；南侧：与帝汶、印度-澳大利亚板块的碰撞/俯冲。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "班达海板块位于印度-澳大利亚、巽他、帝汶和摩鹿加海板块之间。",
+        "班达弧是印度-澳大利亚板块俯冲与澳大利亚大陆边缘碰撞的产物。",
+        "该区地震活动强烈，包含深源地震和地壳缩短。"
+      ],
+      "boundaries": [
+        "南侧：与帝汶、印度-澳大利亚板块的碰撞/俯冲。",
+        "北侧/西侧：与巽他、摩鹿加海板块的复杂边界。",
+        "东侧：与鸟头板块相接。"
+      ],
+      "motion": "相对澳大利亚板块向北运动，边界以俯冲和碰撞为主；具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · Seismicity of Sumatra and vicinity",
+          "url": "https://pubs.usgs.gov/of/2010/1083/l/"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "burma-plate": {
+      "lithosphere": "混合型",
+      "crust": "以缅甸大陆边缘、安达曼弧和增生楔为主，包含部分洋壳。",
+      "overview": [
+        "缅甸板块是 PB2002 板块模型中的小型板块，位于缅甸、安达曼海和孟加拉湾东侧。",
+        "它与欧亚板块、印度-澳大利亚板块、巽他板块相邻；西侧：印度-澳大利亚板块俯冲，形成安达曼弧和增生楔。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "缅甸板块位于印度-澳大利亚板块与巽他板块之间。",
+        "Sagaing 断层是重要的右旋走滑边界，安达曼弧则记录俯冲。",
+        "2004 年苏门答腊-安达曼地震的破裂向北延伸到安达曼段。"
+      ],
+      "boundaries": [
+        "西侧：印度-澳大利亚板块俯冲，形成安达曼弧和增生楔。",
+        "东侧：Sagaing 断层，与巽他/欧亚板块走滑。",
+        "南侧：与苏门答腊俯冲带相接。"
+      ],
+      "motion": "整体向北/东北运动，边界以斜向俯冲和右旋走滑为主；具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · Seismicity of Sumatra and vicinity",
+          "url": "https://pubs.usgs.gov/of/2010/1083/l/"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "caroline-plate": {
+      "lithosphere": "大洋型",
+      "crust": "以太平洋板块边缘的洋壳、海山链和卡罗琳海岭为主。",
+      "overview": [
+        "卡罗琳板块是 PB2002 板块模型中的小型板块，位于西太平洋卡罗琳群岛及附近海域。",
+        "它与鸟头板块、北俾斯麦板块、太平洋板块、菲律宾海板块、伍德拉克板块相邻；北侧/东侧：与太平洋板块的俯冲/转换。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "卡罗琳板块位于太平洋板块与菲律宾海板块之间，是西太平洋微板块体系的一部分。",
+        "卡罗琳海岭和雅浦海沟记录了太平洋板块的俯冲/走滑。",
+        "该区是研究洋-洋板块边界和岛弧演化的关键区域。"
+      ],
+      "boundaries": [
+        "北侧/东侧：与太平洋板块的俯冲/转换。",
+        "西侧：与菲律宾海板块的俯冲边界。",
+        "南侧：与鸟头、伍德拉克等板块相邻。"
+      ],
+      "motion": "相对太平洋板块向西/西北运动，边界以俯冲和走滑为主；具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · Seismotectonics of the Philippine Sea",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000pv4c/executive"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "conway-reef-plate": {
+      "lithosphere": "大洋型",
+      "crust": "以北斐济海盆洋壳和弧后盆地沉积为主。",
+      "overview": [
+        "康威礁板块是 PB2002 板块模型中的小型板块，位于西南太平洋、斐济以西的北斐济海盆。",
+        "它与巴尔莫拉尔礁板块、印度-澳大利亚板块、新赫布里底板块相邻；以扩张中心和转换断层为主。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "康威礁板块是北斐济海盆中的小型大洋板块。",
+        "它与巴尔莫拉尔礁、印度-澳大利亚和新赫布里底板块相邻。",
+        "边界以转换断层和扩张中心为主，反映了弧后盆地的复杂变形。"
+      ],
+      "boundaries": [
+        "以扩张中心和转换断层为主。",
+        "与印度-澳大利亚板块、新赫布里底板块的边界多为走滑/扩张。"
+      ],
+      "motion": "相对太平洋和澳大利亚板块发生小幅度旋转；具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        },
+        {
+          "label": "Argus et al. (2011), NNR-MORVEL56",
+          "url": "https://doi.org/10.1029/2011GC003751"
+        }
+      ]
+    },
+    "easter-plate": {
+      "lithosphere": "大洋型",
+      "crust": "以东太平洋海隆新生洋壳和复活节热点相关海山为主。",
+      "overview": [
+        "复活节板块是 PB2002 板块模型中的小型板块，位于东南太平洋、复活节岛及附近海域。",
+        "它与纳斯卡板块、太平洋板块相邻；西侧/南侧：东太平洋海隆，与太平洋板块分离。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "复活节板块是东太平洋海隆与复活节热点之间的小型大洋板块。",
+        "复活节岛和萨拉戈麦斯岛是热点火山作用的产物。",
+        "东太平洋海隆的快速扩张使该区洋壳年龄很年轻。"
+      ],
+      "boundaries": [
+        "西侧/南侧：东太平洋海隆，与太平洋板块分离。",
+        "东侧：与纳斯卡板块的扩张边界。"
+      ],
+      "motion": "随太平洋板块向西北运动，同时受东太平洋海隆扩张影响；具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · This Dynamic Earth — Understanding plate motions",
+          "url": "https://pubs.usgs.gov/gip/dynamic/understanding.html"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "futuna-plate": {
+      "lithosphere": "大洋型",
+      "crust": "以北斐济海盆和 Lau 盆地的年轻洋壳为主。",
+      "overview": [
+        "富图纳板块是 PB2002 板块模型中的小型板块，位于西南太平洋富图纳岛及北斐济海盆北部。",
+        "它与印度-澳大利亚板块、纽阿福欧板块、太平洋板块相邻；以转换断层和扩张中心为主。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "富图纳板块位于太平洋、印度-澳大利亚和纽阿福欧板块之间。",
+        "该区是北斐济海盆与劳盆地扩张/转换体系的过渡带。",
+        "地震活动以浅源走滑和扩张为主。"
+      ],
+      "boundaries": [
+        "以转换断层和扩张中心为主。",
+        "与太平洋板块、纽阿福欧板块的边界活跃。"
+      ],
+      "motion": "相对太平洋板块向西北运动，具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        },
+        {
+          "label": "Argus et al. (2011), NNR-MORVEL56",
+          "url": "https://doi.org/10.1029/2011GC003751"
+        }
+      ]
+    },
+    "galapagos-plate": {
+      "lithosphere": "大洋型",
+      "crust": "以加拉帕戈斯扩张中心新生洋壳和热点海山为主。",
+      "overview": [
+        "加拉帕戈斯板块是 PB2002 板块模型中的小型板块，位于东太平洋加拉帕戈斯群岛及附近海域。",
+        "它与科科斯板块、纳斯卡板块、太平洋板块相邻；北侧：与科科斯板块的扩张中心。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "加拉帕戈斯板块位于太平洋、科科斯和纳斯卡板块之间。",
+        "加拉帕戈斯扩张中心和热点共同控制该区洋壳形成与海山链。",
+        "它是研究热点-洋中脊相互作用的经典区域。"
+      ],
+      "boundaries": [
+        "北侧：与科科斯板块的扩张中心。",
+        "南侧：与纳斯卡板块的扩张中心。",
+        "西侧：与太平洋板块相接。"
+      ],
+      "motion": "相对太平洋板块向东/东南运动，受加拉帕戈斯热点影响；具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · This Dynamic Earth — Understanding plate motions",
+          "url": "https://pubs.usgs.gov/gip/dynamic/understanding.html"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "juan-fernandez-plate": {
+      "lithosphere": "大洋型",
+      "crust": "以东太平洋海隆西侧洋壳和胡安·费尔南德斯海岭为主。",
+      "overview": [
+        "胡安·费尔南德斯板块是 PB2002 板块模型中的小型板块，位于东南太平洋胡安·费尔南德斯群岛及附近海域。",
+        "它与南极板块、纳斯卡板块、太平洋板块相邻；以洋中脊/转换断层为主。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "胡安·费尔南德斯板块位于纳斯卡、太平洋和南极板块之间。",
+        "胡安·费尔南德斯海岭是热点火山作用的产物。",
+        "该区是东太平洋海隆与智利海沟之间的过渡构造带。"
+      ],
+      "boundaries": [
+        "以洋中脊/转换断层为主。",
+        "与纳斯卡、太平洋、南极板块的边界活跃。"
+      ],
+      "motion": "相对太平洋板块向东运动，具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        },
+        {
+          "label": "Argus et al. (2011), NNR-MORVEL56",
+          "url": "https://doi.org/10.1029/2011GC003751"
+        }
+      ]
+    },
+    "kermadec-plate": {
+      "lithosphere": "大洋型",
+      "crust": "以太平洋板块俯冲前缘的洋壳和克马德克弧火山岩为主。",
+      "overview": [
+        "克马德克板块是 PB2002 板块模型中的小型板块，位于西南太平洋克马德克群岛及克马德克海沟。",
+        "它与印度-澳大利亚板块、太平洋板块、汤加板块相邻；东侧：克马德克海沟，太平洋板块俯冲。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "克马德克板块位于太平洋板块与印度-澳大利亚板块之间。",
+        "克马德克海沟是太平洋板块向西俯冲的边界，形成克马德克岛弧。",
+        "该区地震活动频繁，包含深源地震和海啸风险。"
+      ],
+      "boundaries": [
+        "东侧：克马德克海沟，太平洋板块俯冲。",
+        "西侧：与印度-澳大利亚板块的弧后/转换边界。",
+        "南侧：与汤加板块相接。"
+      ],
+      "motion": "相对澳大利亚板块向西/西南运动，边界以俯冲为主；具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · This Dynamic Earth — Understanding plate motions",
+          "url": "https://pubs.usgs.gov/gip/dynamic/understanding.html"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "manus-plate": {
+      "lithosphere": "大洋型",
+      "crust": "以马努斯海盆的弧后洋壳和扩张中心为主。",
+      "overview": [
+        "马努斯板块是 PB2002 板块模型中的小型板块，位于俾斯麦海马努斯海盆及附近。",
+        "它与北俾斯麦板块、南俾斯麦板块相邻；北侧/南侧：与北、南俾斯麦板块的扩张/转换边界。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "马努斯板块是俾斯麦海中的小型板块，位于北、南俾斯麦板块之间。",
+        "马努斯海盆是快速弧后扩张的典型地区，发育海底热液系统。",
+        "该区是研究弧后盆地扩张和微板块旋转的天然实验室。"
+      ],
+      "boundaries": [
+        "北侧/南侧：与北、南俾斯麦板块的扩张/转换边界。",
+        "东侧：与太平洋板块的俯冲系统相接。"
+      ],
+      "motion": "相对俾斯麦板块发生快速旋转/扩张，具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · Professional Paper 50, Plate Tectonics",
+          "url": "https://pubs.usgs.gov/cp/50/report.pdf"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "maoke-plate": {
+      "lithosphere": "大陆型",
+      "crust": "以新几内亚大陆地壳、变质岩和蛇绿岩带为主。",
+      "overview": [
+        "毛克板块是 PB2002 板块模型中的小型板块，位于新几内亚中央山脉（毛克山脉）及周边。",
+        "它与鸟头板块、印度-澳大利亚板块、伍德拉克板块相邻；南侧：与印度-澳大利亚板块的碰撞/走滑。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "毛克板块位于新几内亚中央碰撞带，是澳大利亚板块北缘的变形块体。",
+        "毛克山脉（Puncak Jaya 附近）是新生代碰撞抬升的结果。",
+        "该区与鸟头、伍德拉克和澳大利亚板块的边界以碰撞/走滑为主。"
+      ],
+      "boundaries": [
+        "南侧：与印度-澳大利亚板块的碰撞/走滑。",
+        "北侧/东侧：与鸟头、伍德拉克板块相接。"
+      ],
+      "motion": "随澳大利亚板块向北运动，局部因碰撞而旋转；具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · Professional Paper 50, Plate Tectonics",
+          "url": "https://pubs.usgs.gov/cp/50/report.pdf"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "mariana-plate": {
+      "lithosphere": "大洋型",
+      "crust": "以太平洋板块俯冲前缘的洋壳、马里亚纳弧火山岩和弧后盆地为主。",
+      "overview": [
+        "马里亚纳板块是 PB2002 板块模型中的小型板块，位于西太平洋马里亚纳群岛及马里亚纳海沟。",
+        "它与太平洋板块、菲律宾海板块相邻；东侧：马里亚纳海沟，太平洋板块俯冲。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "马里亚纳板块位于太平洋板块与菲律宾海板块之间。",
+        "马里亚纳海沟是太平洋板块向西俯冲的边界，挑战者深渊位于此。",
+        "马里亚纳弧后盆地是研究弧后扩张和岛弧岩浆作用的经典地区。"
+      ],
+      "boundaries": [
+        "东侧：马里亚纳海沟，太平洋板块俯冲。",
+        "西侧：马里亚纳弧后盆地/菲律宾海板块。",
+        "北侧：与伊豆-小笠原弧相接。"
+      ],
+      "motion": "相对菲律宾海板块向西/西北运动，边界以俯冲为主；具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · Seismotectonics of the Philippine Sea",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000pv4c/executive"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "molucca-sea-plate": {
+      "lithosphere": "大洋型",
+      "crust": "以摩鹿加海残余洋壳、岛弧火山岩和碰撞混杂岩为主。",
+      "overview": [
+        "摩鹿加海板块是 PB2002 板块模型中的小型板块，位于东印度尼西亚摩鹿加海及哈马黑拉-桑吉赫弧之间。",
+        "它与班达海板块、鸟头板块、巽他板块相邻；西侧/东侧：与巽他、鸟头板块的俯冲/碰撞。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "摩鹿加海板块位于班达海、鸟头、巽他板块之间。",
+        "摩鹿加海是双向俯冲和弧-弧碰撞的典型地区。",
+        "该区地震活动强烈，包含深源地震和地壳缩短。"
+      ],
+      "boundaries": [
+        "西侧/东侧：与巽他、鸟头板块的俯冲/碰撞。",
+        "南侧：与班达海板块相接。"
+      ],
+      "motion": "相对周围板块发生强烈旋转/缩短，具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · Seismicity of Sumatra and vicinity",
+          "url": "https://pubs.usgs.gov/of/2010/1083/l/"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "north-bismarck-plate": {
+      "lithosphere": "大洋型",
+      "crust": "以俾斯麦海弧后洋壳、岛弧火山岩和海山为主。",
+      "overview": [
+        "北俾斯麦板块是 PB2002 板块模型中的小型板块，位于俾斯麦海北部、新爱尔兰岛及附近。",
+        "它与卡罗琳板块、马努斯板块、太平洋板块、所罗门海板块、南俾斯麦板块、伍德拉克板块相邻；北侧：与太平洋板块的俯冲边界。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "北俾斯麦板块位于太平洋板块与俾斯麦海微板块体系之间。",
+        "新爱尔兰岛和俾斯麦海扩张中心记录了弧后盆地演化。",
+        "该区与马努斯、南俾斯麦、所罗门海板块相邻。"
+      ],
+      "boundaries": [
+        "北侧：与太平洋板块的俯冲边界。",
+        "南侧：与马努斯、南俾斯麦板块的扩张/转换。",
+        "东侧：与所罗门海板块相接。"
+      ],
+      "motion": "相对太平洋板块向南/西南运动，具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · Professional Paper 50, Plate Tectonics",
+          "url": "https://pubs.usgs.gov/cp/50/report.pdf"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "north-andes-plate": {
+      "lithosphere": "大陆型",
+      "crust": "以安第斯大陆地壳、盖层和火山岩为主，地壳显著增厚。",
+      "overview": [
+        "北安第斯板块是 PB2002 板块模型中的小型板块，位于哥伦比亚、厄瓜多尔安第斯及周边。",
+        "它与加勒比板块、纳斯卡板块、巴拿马板块、南美板块相邻；西侧：纳斯卡板块俯冲。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "北安第斯板块位于纳斯卡、南美、加勒比和巴拿马板块之间。",
+        "东科迪勒拉、马格达莱纳盆地和安第斯火山弧记录了俯冲与地壳缩短。",
+        "该区是研究斜向俯冲、地壳挤出和走滑变形的关键地区。"
+      ],
+      "boundaries": [
+        "西侧：纳斯卡板块俯冲。",
+        "北侧：与加勒比、巴拿马板块的走滑/挤压。",
+        "东侧/南侧：与南美板块过渡。"
+      ],
+      "motion": "随南美板块向西运动，局部因斜向俯冲发生旋转；具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · This Dynamic Earth — Understanding plate motions",
+          "url": "https://pubs.usgs.gov/gip/dynamic/understanding.html"
+        },
+        {
+          "label": "USGS · Caribbean Plate and Vicinity",
+          "url": "https://pubs.usgs.gov/of/2016/1192/ofr20161192.pdf"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "new-hebrides-plate": {
+      "lithosphere": "大洋型",
+      "crust": "以澳大利亚板块俯冲前缘的洋壳、岛弧火山岩和弧后盆地为主。",
+      "overview": [
+        "新赫布里底板块是 PB2002 板块模型中的小型板块，位于瓦努阿图新赫布里底群岛及新赫布里底海沟。",
+        "它与巴尔莫拉尔礁板块、康威礁板块、印度-澳大利亚板块、太平洋板块相邻；西侧：新赫布里底海沟，澳大利亚板块俯冲。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "新赫布里底板块位于澳大利亚板块与太平洋板块之间。",
+        "新赫布里底海沟是澳大利亚板块向东俯冲的边界，形成瓦努阿图岛弧。",
+        "该区地震、火山和海啸活动频繁。"
+      ],
+      "boundaries": [
+        "西侧：新赫布里底海沟，澳大利亚板块俯冲。",
+        "东侧：与太平洋板块、斐济/劳盆地相接。",
+        "北侧：与巴尔莫拉尔礁、康威礁板块相邻。"
+      ],
+      "motion": "相对澳大利亚板块向东/东北运动，边界以俯冲为主；具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · This Dynamic Earth — Understanding plate motions",
+          "url": "https://pubs.usgs.gov/gip/dynamic/understanding.html"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "niuafoou-plate": {
+      "lithosphere": "大洋型",
+      "crust": "以劳盆地弧后洋壳和汤加弧火山岩为主。",
+      "overview": [
+        "纽阿福欧板块是 PB2002 板块模型中的小型板块，位于汤加北部纽阿福欧岛及劳盆地北部。",
+        "它与富图纳板块、印度-澳大利亚板块、太平洋板块、汤加板块相邻；以扩张中心和转换断层为主。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "纽阿福欧板块位于汤加弧与劳盆地扩张体系之间。",
+        "劳盆地是太平洋板块俯冲引起的弧后扩张盆地。",
+        "该区与汤加、富图纳、太平洋和澳大利亚板块相邻。"
+      ],
+      "boundaries": [
+        "以扩张中心和转换断层为主。",
+        "东侧：与汤加板块相接。",
+        "北侧：与富图纳板块相接。"
+      ],
+      "motion": "相对太平洋板块向西北运动，具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        },
+        {
+          "label": "Argus et al. (2011), NNR-MORVEL56",
+          "url": "https://doi.org/10.1029/2011GC003751"
+        }
+      ]
+    },
+    "okinawa-plate": {
+      "lithosphere": "混合型",
+      "crust": "包含琉球岛弧、冲绳海槽弧后盆地和东海大陆边缘地壳。",
+      "overview": [
+        "冲绳板块是 PB2002 板块模型中的小型板块，位于琉球弧、冲绳岛及冲绳海槽。",
+        "它与阿穆尔板块、菲律宾海板块、扬子板块相邻；南侧/东侧：琉球海沟，菲律宾海板块俯冲。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "冲绳板块位于菲律宾海板块与欧亚/扬子板块之间。",
+        "琉球海沟是菲律宾海板块向欧亚板块之下俯冲的边界。",
+        "冲绳海槽是正在扩张的弧后盆地，地震和火山活动活跃。"
+      ],
+      "boundaries": [
+        "南侧/东侧：琉球海沟，菲律宾海板块俯冲。",
+        "北侧/西侧：与阿穆尔、扬子板块的走滑/伸展。"
+      ],
+      "motion": "相对欧亚板块向东南/东运动，具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · Seismotectonics of the Philippine Sea",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000pv4c/executive"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "panama-plate": {
+      "lithosphere": "混合型",
+      "crust": "以巴拿马地峡的火山弧、增生楔和部分洋壳为主。",
+      "overview": [
+        "巴拿马板块是 PB2002 板块模型中的小型板块，位于巴拿马、哥斯达黎加及周边。",
+        "它与加勒比板块、科科斯板块、纳斯卡板块、北安第斯板块相邻；南侧：与科科斯、纳斯卡板块的俯冲/转换。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "巴拿马板块位于加勒比、科科斯、纳斯卡和北安第斯板块之间。",
+        "巴拿马地峡的形成与新生代弧-陆碰撞和地壳增厚有关。",
+        "该区边界以俯冲、走滑和块体旋转为主。"
+      ],
+      "boundaries": [
+        "南侧：与科科斯、纳斯卡板块的俯冲/转换。",
+        "北侧：与加勒比板块的走滑/碰撞。",
+        "东侧：与北安第斯板块相接。"
+      ],
+      "motion": "相对加勒比和南美板块发生小幅度旋转/平移；具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · Caribbean Plate and Vicinity",
+          "url": "https://pubs.usgs.gov/of/2016/1192/ofr20161192.pdf"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "rivera-plate": {
+      "lithosphere": "大洋型",
+      "crust": "以东太平洋海隆/里维拉海岭新生洋壳为主。",
+      "overview": [
+        "里维拉板块是 PB2002 板块模型中的小型板块，位于墨西哥西部、里维拉海岭及附近。",
+        "它与科科斯板块、北美板块、太平洋板块相邻；西侧：东太平洋海隆/里维拉海岭，与太平洋板块分离。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "里维拉板块位于太平洋、科科斯和北美板块之间。",
+        "里维拉海岭是热点/扩张中心相关地貌，随板块俯冲进入墨西哥海沟。",
+        "该区是研究小洋板俯冲和板片撕裂的典型地区。"
+      ],
+      "boundaries": [
+        "西侧：东太平洋海隆/里维拉海岭，与太平洋板块分离。",
+        "东侧：中美洲海沟，向北美板块俯冲。",
+        "南侧：与科科斯板块相接。"
+      ],
+      "motion": "相对北美板块向东北运动，约 2–3 cm/年量级；具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · Cocos plate subduction, M7.3 Mexico",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000t1bu/executive"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "south-bismarck-plate": {
+      "lithosphere": "大洋型",
+      "crust": "以俾斯麦海弧后洋壳、岛弧火山岩和新不列颠海沟为主。",
+      "overview": [
+        "南俾斯麦板块是 PB2002 板块模型中的小型板块，位于俾斯麦海南部、新不列颠岛及附近。",
+        "它与马努斯板块、北俾斯麦板块、所罗门海板块、伍德拉克板块相邻；北侧：与北俾斯麦、马努斯板块的扩张/转换。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "南俾斯麦板块位于北俾斯麦、所罗门海、马努斯和伍德拉克板块之间。",
+        "新不列颠海沟是太平洋/所罗门海板块俯冲的边界。",
+        "该区是研究弧后盆地扩张和岛弧碰撞的关键地区。"
+      ],
+      "boundaries": [
+        "北侧：与北俾斯麦、马努斯板块的扩张/转换。",
+        "东侧：与所罗门海板块的俯冲边界。",
+        "南侧：与伍德拉克板块相接。"
+      ],
+      "motion": "相对太平洋板块向北/西北运动，具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · Professional Paper 50, Plate Tectonics",
+          "url": "https://pubs.usgs.gov/cp/50/report.pdf"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "sandwich-plate": {
+      "lithosphere": "大洋型",
+      "crust": "以南桑威奇弧火山岩、洋壳和俯冲增生楔为主。",
+      "overview": [
+        "桑威奇板块是 PB2002 板块模型中的小型板块，位于南桑威奇群岛及南桑威奇海沟。",
+        "它与南极板块、斯科舍板块、南美板块相邻；东侧：南桑威奇海沟，南美板块俯冲。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "桑威奇板块位于斯科舍板块、南美板块和南极板块之间。",
+        "南美板块以约 71 mm/年的速率向南桑威奇板块之下俯冲。",
+        "南桑威奇岛弧是南大洋重要的火山弧和地震带。"
+      ],
+      "boundaries": [
+        "东侧：南桑威奇海沟，南美板块俯冲。",
+        "西侧：与斯科舍板块的弧后/转换边界。",
+        "南侧：与南极板块相接。"
+      ],
+      "motion": "相对斯科舍/南美板块向西运动，边界以俯冲为主；具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · South Sandwich Islands M8.1",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000f53e/executive"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "shetland-plate": {
+      "lithosphere": "混合型",
+      "crust": "包含南极半岛大陆边缘、弧火山岩和布兰斯菲尔德海峡弧后洋壳。",
+      "overview": [
+        "设得兰板块是 PB2002 板块模型中的小型板块，位于南极半岛、南设得兰群岛及布兰斯菲尔德海峡。",
+        "它与南极板块、斯科舍板块相邻；东侧：与斯科舍板块的转换/俯冲边界。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "设得兰板块位于南极板块与斯科舍板块之间。",
+        "布兰斯菲尔德海峡是弧后扩张盆地，南设得兰群岛为火山弧。",
+        "该区是研究南极半岛构造演化和斯科舍弧演化的关键地区。"
+      ],
+      "boundaries": [
+        "东侧：与斯科舍板块的转换/俯冲边界。",
+        "南侧/西侧：与南极板块相接。",
+        "北侧：与南美板块的斯科舍弧系统相邻。"
+      ],
+      "motion": "相对南极板块发生小幅度旋转/平移，具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · South Sandwich Islands M8.1",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000f53e/executive"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "solomon-sea-plate": {
+      "lithosphere": "大洋型",
+      "crust": "以所罗门海弧后洋壳、岛弧火山岩和海沟增生楔为主。",
+      "overview": [
+        "所罗门海板块是 PB2002 板块模型中的小型板块，位于所罗门海、所罗门群岛及附近。",
+        "它与北俾斯麦板块、太平洋板块、南俾斯麦板块、伍德拉克板块相邻；北侧/东侧：与太平洋板块、北俾斯麦板块的俯冲边界。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "所罗门海板块位于太平洋板块与俾斯麦海微板块体系之间。",
+        "所罗门海沟是新不列颠/太平洋板块俯冲的边界。",
+        "该区地震、火山和海啸活动频繁。"
+      ],
+      "boundaries": [
+        "北侧/东侧：与太平洋板块、北俾斯麦板块的俯冲边界。",
+        "西侧：与南俾斯麦、伍德拉克板块相接。"
+      ],
+      "motion": "相对太平洋板块向北/西北运动，具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · Professional Paper 50, Plate Tectonics",
+          "url": "https://pubs.usgs.gov/cp/50/report.pdf"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "timor-plate": {
+      "lithosphere": "混合型",
+      "crust": "以帝汶岛弧-陆碰撞带、澳大利亚被动边缘和班达弧火山岩为主。",
+      "overview": [
+        "帝汶板块是 PB2002 板块模型中的小型板块，位于帝汶岛、小巽他群岛东段及周边。",
+        "它与班达海板块、印度-澳大利亚板块、巽他板块相邻；南侧：印度-澳大利亚板块俯冲/碰撞。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "帝汶板块位于印度-澳大利亚板块与班达海/巽他板块之间。",
+        "帝汶岛是澳大利亚大陆边缘与班达弧碰撞的典型地区。",
+        "该区地震活动强烈，包含浅源逆冲和深源地震。"
+      ],
+      "boundaries": [
+        "南侧：印度-澳大利亚板块俯冲/碰撞。",
+        "北侧：与班达海板块的俯冲/碰撞。",
+        "西侧：与巽他板块相接。"
+      ],
+      "motion": "相对澳大利亚板块向北运动，边界以碰撞和俯冲为主；具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · Seismicity of Sumatra and vicinity",
+          "url": "https://pubs.usgs.gov/of/2010/1083/l/"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "tonga-plate": {
+      "lithosphere": "大洋型",
+      "crust": "以汤加弧火山岩、劳盆地弧后洋壳和俯冲增生楔为主。",
+      "overview": [
+        "汤加板块是 PB2002 板块模型中的小型板块，位于汤加群岛、汤加海沟及劳盆地。",
+        "它与印度-澳大利亚板块、克马德克板块、纽阿福欧板块、太平洋板块相邻；东侧：汤加海沟，太平洋板块俯冲。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "汤加板块位于太平洋板块与印度-澳大利亚板块之间。",
+        "汤加海沟是太平洋板块向西俯冲的边界，形成汤加岛弧。",
+        "劳盆地是弧后扩张的典型地区，与汤加弧平行。"
+      ],
+      "boundaries": [
+        "东侧：汤加海沟，太平洋板块俯冲。",
+        "西侧：劳盆地/印度-澳大利亚板块。",
+        "北侧：与纽阿福欧板块相接。",
+        "南侧：与克马德克板块相接。"
+      ],
+      "motion": "相对澳大利亚板块向西运动，边界以俯冲为主；具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · This Dynamic Earth — Understanding plate motions",
+          "url": "https://pubs.usgs.gov/gip/dynamic/understanding.html"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "woodlark-plate": {
+      "lithosphere": "混合型",
+      "crust": "以伍德拉克盆地弧后洋壳、新几内亚大陆边缘和珊瑚海地壳为主。",
+      "overview": [
+        "伍德拉克板块是 PB2002 板块模型中的小型板块，位于巴布亚新几内亚东部伍德拉克盆地及附近。",
+        "它与鸟头板块、卡罗琳板块、印度-澳大利亚板块、毛克板块、北俾斯麦板块、太平洋板块、所罗门海板块、南俾斯麦板块相邻；南侧：与印度-澳大利亚板块的扩张/转换。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "伍德拉克板块位于澳大利亚板块与俾斯麦海/所罗门海微板块之间。",
+        "伍德拉克盆地是正在扩张的弧后盆地，扩张中心向东南延伸。",
+        "该区与鸟头、毛克、卡罗琳、北/南俾斯麦、所罗门海等板块相邻。"
+      ],
+      "boundaries": [
+        "南侧：与印度-澳大利亚板块的扩张/转换。",
+        "北侧/东侧：与俾斯麦海、所罗门海板块的俯冲/走滑。",
+        "西侧：与鸟头、毛克板块相接。"
+      ],
+      "motion": "相对澳大利亚板块向北/东北运动，具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · Professional Paper 50, Plate Tectonics",
+          "url": "https://pubs.usgs.gov/cp/50/report.pdf"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "yangtze-plate": {
+      "lithosphere": "大陆型",
+      "crust": "以扬子克拉通的前寒武纪基底和古生代—中生代沉积盖层为主。",
+      "overview": [
+        "扬子板块是 PB2002 板块模型中的小型板块，位于中国扬子/华南块体，包括四川盆地、长江中下游及周边。",
+        "它与阿穆尔板块、欧亚板块、冲绳板块、菲律宾海板块、巽他板块相邻；北侧：与欧亚/阿穆尔块体的碰撞/走滑。 该板块是理解所在区域微板块相互作用的重要组成。"
+      ],
+      "features": [
+        "扬子板块是华南大陆的核心块体之一，北侧与华北/欧亚块体碰撞。",
+        "四川盆地、江南造山带和大别-苏鲁超高压带记录了多期碰撞与改造。",
+        "该区与阿穆尔、欧亚、冲绳、菲律宾海、巽他等板块相邻。"
+      ],
+      "boundaries": [
+        "北侧：与欧亚/阿穆尔块体的碰撞/走滑。",
+        "东侧：与冲绳、菲律宾海板块的俯冲/伸展。",
+        "南侧：与巽他板块的过渡边界。"
+      ],
+      "motion": "随欧亚板块整体向东运动，局部因华南块体旋转而变形；具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · Professional Paper 50, Plate Tectonics",
+          "url": "https://pubs.usgs.gov/cp/50/report.pdf"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
     }
   }
 }

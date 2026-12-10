@@ -33,11 +33,11 @@ const majors = [
 ]
 
 describe('plate literature content', () => {
-  it('covers every major plate and several key small plates', () => {
-    expect(Object.keys(data.plates)).toHaveLength(18)
+  it('covers all 51 plates', () => {
+    expect(Object.keys(data.plates)).toHaveLength(51)
     expect(majors.every((id) => data.plates[id])).toBe(true)
     expect(data.plates['caribbean-plate']).toBeDefined()
-    expect(data.plates['sunda-plate']).toBeDefined()
+    expect(data.plates['yangtze-plate']).toBeDefined()
   })
 
   it('has non-empty prose and https references for every entry', () => {
