@@ -36,6 +36,28 @@
 - **处理**：保留 51 个板块（10 个主要 + 41 个小板块），坐标量化到 0.1°，用于 3D/2D 板块面片、名称标签和详情平面轮廓；不作为测量数据。
 - **规模**：约 110 KB。
 
+### `data/terrain.jpg`
+
+- **来源**：NOAA ETOPO1 1 弧分全球地形/海深模型（Ice Surface），经 ERDDAP `etopo180` 下载 0.25° 网格；NOAA/NCEI，公有领域。
+- **处理**：0.25° 网格 → 分层设色 + 光照晕渲 → 2048×1024 JPEG（约 382 KB）；3D 作为受太阳光照的透明球面叠加，2D 作为半透明底图。
+- **引用**：Amante, C. & Eakins, B. W. (2009), ETOPO1 1 Arc-Minute Global Relief Model, NOAA Tech. Memo. NESDIS NGDC-24.
+- **限制**：降采样后仅用于示意，不是测量级 DEM；不含陆上行政边界。
+
+### `data/earthquakes.json`
+
+- **来源**：USGS Earthquake Catalog，M6.0+，1970-01-01 至 2026-12-10，静态快照 7,962 条。
+- **许可**：USGS 公有领域。
+- **字段**：经度、纬度、震级、深度、日期、地点。
+- **限制**：仅为快照，不是实时目录；深源/浅源颜色用于视觉区分。
+
+### `data/volcanoes.json`
+
+- **来源**：Smithsonian Institution Global Volcanism Program, *Volcanoes of the World* (Holocene)，WFS 快照 1,209 座。
+- **引用**：Global Volcanism Program (2025). *Volcanoes of the World* (v. 5.5.3). Smithsonian Institution. <https://doi.org/10.5479/si.GVP.VOTW5-2025.5.3>
+- **许可**：Smithsonian GVP 使用条款，需保留引用；见 [THIRD_PARTY.md](THIRD_PARTY.md)。
+- **字段**：名称、经纬度、海拔、类型、国家、最近喷发、摘要。
+- **限制**：Holocene 列表，不等同于当前活动火山；部分年代为负值（公元前）。
+
 ### `data/plate-content.json`
 
 - **内容**：51 个板块（10 主要 + 41 小）的文献摘要（岩石圈/地壳、运动、边界、地质特征）。

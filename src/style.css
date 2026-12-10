@@ -1244,3 +1244,75 @@ body {
     grid-column: auto;
   }
 }
+
+/* ---------------------------------------------------------------- layer groups */
+
+.layer-group {
+  margin-bottom: 6px;
+  border: 1px solid rgba(148, 178, 208, 0.12);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.layer-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  background: rgba(255, 255, 255, 0.025);
+  cursor: pointer;
+}
+
+.layer-group-head input {
+  width: 13px;
+  height: 13px;
+  accent-color: #5fb7ff;
+}
+
+.layer-group-title {
+  flex: 1;
+  color: #cfe5ff;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.layer-group-count {
+  color: var(--muted);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.layer-group-children {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 2px 4px 4px;
+}
+
+.legend .swatch.quake-shallow {
+  background: #ff9a6c;
+}
+
+.legend .swatch.quake-intermediate {
+  background: #ffd166;
+}
+
+.legend .swatch.quake-deep {
+  background: #6fb8ff;
+}
+
+.legend .swatch.volcano {
+  background: #ff4d4d;
+}
+
+.legend .swatch.terrain {
+  background: #4f8f9e;
+}
+
+@media (max-width: 760px) {
+  .legend {
+    flex-wrap: wrap;
+    max-width: calc(100% - 36px);
+  }
+}

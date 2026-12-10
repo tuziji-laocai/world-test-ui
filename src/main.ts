@@ -52,39 +52,85 @@ function showFatal(
 function renderLayerPanel(refs: LayoutRefs, app: MapBackend): void {
   const layers = app.listLayers()
   refs.layersCount.textContent = String(layers.length)
-  const items = layers.map((layer) => {
-    const item = document.createElement('label')
-    item.className = 'layer-item'
-    const input = document.createElement('input')
-    input.type = 'checkbox'
-    input.checked = layer.visible
-    input.addEventListener('change', () => {
-      app.setLayerVisible(layer.id, input.checked)
-      syncLegend(refs, app)
+  const order = ['底图', '构造', '自然', '海洋', '人文', '其他']
+  const groups = new Map<string, typeof layers>()
+  for (const layer of layers) {
+    const group = layer.group ?? '其他'
+    if (!groups.has(group)) groups.set(group, [])
+    groups.get(group)!.push(layer)
+  }
+  const groupOrder = [
+    ...order.filter((group) => groups.has(group)),
+    ...[...groups.keys()].filter((group) => !order.includes(group)),
+  ]
+
+  const sections = groupOrder.map((groupName) => {
+    const groupLayers = groups.get(groupName) ?? []
+    const section = document.createElement('section')
+    section.className = 'layer-group'
+
+    const head = document.createElement('label')
+    head.className = 'layer-group-head'
+    const parentInput = document.createElement('input')
+    parentInput.type = 'checkbox'
+    const visibleCount = groupLayers.filter((layer) => layer.visible).length
+    parentInput.checked = visibleCount === groupLayers.length
+    parentInput.indeterminate = visibleCount > 0 && visibleCount < groupLayers.length
+    parentInput.addEventListener('change', () => {
+      for (const layer of groupLayers) app.setLayerVisible(layer.id, parentInput.checked)
+      renderLayerPanel(refs, app)
     })
-    const dot = document.createElement('span')
-    dot.className = 'layer-dot'
-    dot.style.background = layer.color ?? '#9fb8cf'
-    const text = document.createElement('span')
-    text.className = 'layer-name'
-    text.textContent = layer.title
-    item.append(input, dot, text)
-    if (layer.count !== undefined) {
-      const count = document.createElement('span')
-      count.className = 'layer-count'
-      count.textContent = String(layer.count)
-      item.append(count)
+    const title = document.createElement('span')
+    title.className = 'layer-group-title'
+    title.textContent = groupName
+    const groupCount = document.createElement('span')
+    groupCount.className = 'layer-group-count'
+    groupCount.textContent = `${visibleCount}/${groupLayers.length}`
+    head.append(parentInput, title, groupCount)
+    section.append(head)
+
+    const children = document.createElement('div')
+    children.className = 'layer-group-children'
+    for (const layer of groupLayers) {
+      const item = document.createElement('label')
+      item.className = 'layer-item'
+      if (layer.source || layer.license || layer.updated) {
+        item.title = [layer.source, layer.license, layer.updated].filter(Boolean).join(' · ')
+      }
+      const input = document.createElement('input')
+      input.type = 'checkbox'
+      input.checked = layer.visible
+      input.addEventListener('change', () => {
+        app.setLayerVisible(layer.id, input.checked)
+        renderLayerPanel(refs, app)
+      })
+      const dot = document.createElement('span')
+      dot.className = 'layer-dot'
+      dot.style.background = layer.color ?? '#9fb8cf'
+      const text = document.createElement('span')
+      text.className = 'layer-name'
+      text.textContent = layer.title
+      item.append(input, dot, text)
+      if (layer.count !== undefined) {
+        const count = document.createElement('span')
+        count.className = 'layer-count'
+        count.textContent = String(layer.count)
+        item.append(count)
+      }
+      if (layer.id === 'knowledge.构造板块') {
+        const legend = document.createElement('span')
+        legend.className = 'layer-sublegend'
+        legend.innerHTML =
+          '<i class="mini-dot major"></i>主要 10 <i class="mini-dot small"></i>小板块 41'
+        item.append(legend)
+      }
+      children.append(item)
     }
-    if (layer.id === 'knowledge.构造板块') {
-      const legend = document.createElement('span')
-      legend.className = 'layer-sublegend'
-      legend.innerHTML =
-        '<i class="mini-dot major"></i>主要 10 <i class="mini-dot small"></i>小板块 41'
-      item.append(legend)
-    }
-    return item
+    section.append(children)
+    return section
   })
-  refs.layersList.replaceChildren(...items)
+
+  refs.layersList.replaceChildren(...sections)
   syncLegend(refs, app)
 }
 
@@ -94,8 +140,32 @@ function setLayersOpen(refs: LayoutRefs, open: boolean): void {
 }
 
 function syncLegend(refs: LayoutRefs, app: MapBackend): void {
-  const plate = app.listLayers().find((layer) => layer.id === 'plate-boundaries')
-  refs.legend.hidden = !plate?.visible
+  const layers = app.listLayers()
+  const visible = (id: string): boolean => Boolean(layers.find((layer) => layer.id === id)?.visible)
+  const items: Array<{ label: string; className: string }> = []
+  if (visible('plate-boundaries')) {
+    items.push({ label: '离散', className: 'divergent' })
+    items.push({ label: '汇聚', className: 'convergent' })
+    items.push({ label: '转换', className: 'transform' })
+  }
+  if (visible('earthquakes')) {
+    items.push({ label: '浅源', className: 'quake-shallow' })
+    items.push({ label: '中源', className: 'quake-intermediate' })
+    items.push({ label: '深源', className: 'quake-deep' })
+  }
+  if (visible('volcanoes')) items.push({ label: '火山', className: 'volcano' })
+  if (visible('terrain')) items.push({ label: '地形 / 海深', className: 'terrain' })
+
+  refs.legend.hidden = items.length === 0
+  refs.legend.replaceChildren(
+    ...items.map((item) => {
+      const span = document.createElement('span')
+      const swatch = document.createElement('i')
+      swatch.className = `swatch ${item.className}`
+      span.append(swatch, document.createTextNode(item.label))
+      return span
+    }),
+  )
 }
 
 function syncViewpoint(refs: LayoutRefs, app: MapBackend): void {

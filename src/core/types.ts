@@ -81,5 +81,10 @@ export interface LayerPlugin {
   color?: string
   /** Optional item count shown next to the layer title. */
   count?: number
+  /** Layer group shown in the panel, e.g. 底图 / 构造 / 自然. */
+  group?: string
+  source?: string
+  license?: string
+  updated?: string
   create(): LayerInstance
 }

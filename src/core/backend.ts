@@ -9,6 +9,10 @@ export interface LayerSummary {
   visible: boolean
   color?: string
   count?: number
+  group?: string
+  source?: string
+  license?: string
+  updated?: string
 }
 
 /**

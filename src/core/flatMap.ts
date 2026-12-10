@@ -1,6 +1,7 @@
 import { knowledgePacks } from '../knowledge/packs'
 import { plateAt, plateCatalog } from '../plates/catalog'
 import { BOUNDARY_STYLES, boundaryFeature, boundaryFile } from '../plates/boundaries'
+import { earthquakeFeature, quakeColor, quakePoints, quakeRadius, volcanoFeature, volcanoPoints } from '../layers/events'
 import { featureForEntry } from '../knowledge/feature'
 import type { KnowledgeEntry, Position } from '../knowledge/types'
 import { moveTool, queryTool, selectTool } from '../tools/builtin'
@@ -28,9 +29,17 @@ interface FlatLayer {
   title: string
   visible: boolean
   color: string
-  kind: 'graticule' | 'plates' | 'knowledge'
+  kind: 'graticule' | 'plates' | 'knowledge' | 'terrain' | 'events'
+  group?: string
+  source?: string
+  license?: string
+  updated?: string
   count?: number
   entries?: KnowledgeEntry[]
+  events?: Array<{ lon: number; lat: number }>
+  eventFeature?: (index: number) => MapFeature
+  eventColor?: (index: number) => string
+  eventRadius?: (index: number) => number
 }
 
 const OCEAN = '#07141f'
@@ -106,6 +115,7 @@ export class FlatMapApp implements MapBackend {
   private activeTool: ToolPlugin | null = null
   private selection: LonLat | null = null
   private selectedPlateId: string | null = null
+  private terrainImage: HTMLImageElement | null = null
   private sun: LonLat | null = null
   private shadeDirty = true
   private view = { lon: 0, lat: 0, zoom: 1 }
@@ -149,12 +159,33 @@ export class FlatMapApp implements MapBackend {
     if (!shadeContext) throw new Error('2D shading canvas is unavailable')
     this.shadeContext = shadeContext
 
+    this.layers.set('terrain', {
+      id: 'terrain',
+      title: '地形 / 海深',
+      visible: false,
+      color: '#4f8f9e',
+      kind: 'terrain',
+      group: '底图',
+      source: 'NOAA ETOPO1 (0.25° downsampled)',
+      license: 'NOAA / U.S. Government public domain',
+      updated: '2026-12',
+      count: 1,
+    })
+    const terrainImage = new Image()
+    terrainImage.decoding = 'async'
+    terrainImage.src = new URL('../../data/terrain.jpg', import.meta.url).href
+    terrainImage.onload = () => {
+      this.terrainImage = terrainImage
+      this.scheduleDraw()
+    }
     this.layers.set('graticule', {
       id: 'graticule',
       title: '经纬网',
       visible: true,
       color: '#6fc2ff',
       kind: 'graticule',
+      group: '底图',
+      source: '程序生成 · WGS84 经纬网',
     })
     this.layers.set('plate-boundaries', {
       id: 'plate-boundaries',
@@ -162,20 +193,68 @@ export class FlatMapApp implements MapBackend {
       visible: false,
       color: '#9fb8cf',
       kind: 'plates',
+      group: '构造',
+      source: 'PB2002 板块边界（Bird 2003）',
+      license: 'ODC-BY 1.0',
+      updated: '2026-12',
       count: boundaryFile.segments.length,
     })
     for (const error of knowledgePacks.errors) console.warn('[knowledge]', error)
     for (const group of knowledgePacks.groups) {
       this.layers.set(`knowledge.${group.category}`, {
         id: `knowledge.${group.category}`,
-        title: group.category,
+        title: group.category === '地勘' ? '火山地震带（示例）' : group.category,
         visible: false,
         color: group.color,
         kind: 'knowledge',
+        group:
+          group.category === '构造板块' || group.category === '地勘'
+            ? '构造'
+            : group.category === '人文地理'
+              ? '人文'
+              : group.category === '海洋地理'
+                ? '海洋'
+                : group.category === '自然地理'
+                  ? '自然'
+                  : '其他',
+        source: 'data/knowledge/*.json 示例数据包',
         count: group.entries.length,
         entries: group.entries,
       })
     }
+
+    this.layers.set('earthquakes', {
+      id: 'earthquakes',
+      title: '地震',
+      visible: false,
+      color: '#ffb06b',
+      kind: 'events',
+      group: '构造',
+      source: 'USGS Earthquake Catalog, M6.0+ 1970–2026',
+      license: 'USGS public domain',
+      updated: '2026-12',
+      count: quakePoints.length,
+      events: quakePoints,
+      eventFeature: (index) => earthquakeFeature(quakePoints[index], index),
+      eventColor: (index) => quakeColor(quakePoints[index].depth),
+      eventRadius: (index) => quakeRadius(quakePoints[index].mag),
+    })
+    this.layers.set('volcanoes', {
+      id: 'volcanoes',
+      title: '火山',
+      visible: false,
+      color: '#ff4d4d',
+      kind: 'events',
+      group: '构造',
+      source: 'Smithsonian Global Volcanism Program, Holocene volcanoes',
+      license: 'Smithsonian GVP terms / citation',
+      updated: '2026-12',
+      count: volcanoPoints.length,
+      events: volcanoPoints,
+      eventFeature: (index) => volcanoFeature(volcanoPoints[index], index),
+      eventColor: () => '#ff6b5c',
+      eventRadius: () => 4.5,
+    })
 
     this.host = {
       pick: (x, y) => this.pick(x, y),
@@ -239,6 +318,10 @@ export class FlatMapApp implements MapBackend {
       visible: layer.visible,
       color: layer.color,
       count: layer.count,
+      group: layer.group,
+      source: layer.source,
+      license: layer.license,
+      updated: layer.updated,
     }))
   }
 
@@ -385,10 +468,12 @@ export class FlatMapApp implements MapBackend {
     ctx.fillRect(0, 0, this.width, this.height)
 
     this.drawLand(ctx, scale)
+    this.drawTerrain(ctx, scale)
     this.drawPlateRegions(ctx, scale)
     this.drawGraticule(ctx, scale)
     this.drawPlates(ctx, scale)
     this.drawKnowledge(ctx, scale)
+    this.drawEvents(ctx)
     this.drawShade(ctx, scale)
     this.drawSun(ctx)
     this.drawSelection(ctx)
@@ -480,6 +565,50 @@ export class FlatMapApp implements MapBackend {
           ctx.stroke()
         },
       )
+    }
+  }
+
+  private drawTerrain(ctx: CanvasRenderingContext2D, scale: number): void {
+    const layer = this.layers.get('terrain')
+    if (!layer?.visible || !this.terrainImage) return
+    const worldWidth = 360 * scale
+    const worldHeight = 180 * scale
+    const left = this.width / 2 + normalizeLon(-180 - this.view.lon) * scale
+    const top = this.height / 2 - (90 - this.view.lat) * scale
+    ctx.save()
+    ctx.globalAlpha = 0.62
+    ctx.imageSmoothingEnabled = true
+    for (const offset of [-worldWidth, 0, worldWidth]) {
+      ctx.drawImage(this.terrainImage, left + offset, top, worldWidth, worldHeight)
+    }
+    ctx.restore()
+  }
+
+  private drawEvents(ctx: CanvasRenderingContext2D): void {
+    for (const layer of this.layers.values()) {
+      if (layer.kind !== 'events' || !layer.visible || !layer.events) continue
+      const buckets = new Map<string, Array<{ x: number; y: number; radius: number }>>()
+      for (let index = 0; index < layer.events.length; index += 1) {
+        const point = layer.events[index]
+        const projected = this.projectLocal(point)
+        if (!projected.visible) continue
+        const color = layer.eventColor?.(index) ?? layer.color
+        const radius = layer.eventRadius?.(index) ?? 3
+        const bucket = buckets.get(color) ?? []
+        bucket.push({ x: projected.x, y: projected.y, radius })
+        buckets.set(color, bucket)
+      }
+      for (const [color, points] of buckets) {
+        ctx.fillStyle = color
+        ctx.globalAlpha = 0.78
+        ctx.beginPath()
+        for (const point of points) {
+          ctx.moveTo(point.x + point.radius, point.y)
+          ctx.arc(point.x, point.y, point.radius, 0, Math.PI * 2)
+        }
+        ctx.fill()
+      }
+      ctx.globalAlpha = 1
     }
   }
 
@@ -802,6 +931,18 @@ export class FlatMapApp implements MapBackend {
           if (geometry.coordinates.some((line) => this.nearLine(line, x, y))) {
             return featureForEntry(entry)
           }
+        }
+      }
+    }
+
+    for (const layer of this.layers.values()) {
+      if (layer.kind !== 'events' || !layer.visible || !layer.events || !layer.eventFeature) continue
+      for (let index = 0; index < layer.events.length; index += 1) {
+        const projected = this.projectLocal(layer.events[index])
+        if (!projected.visible) continue
+        const radius = layer.eventRadius?.(index) ?? 3
+        if (Math.hypot(projected.x - x, projected.y - y) <= Math.max(6, radius + 2)) {
+          return layer.eventFeature(index)
         }
       }
     }

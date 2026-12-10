@@ -13,6 +13,10 @@ const RADIUS = 1.0035
 export const plateBoundariesLayer: LayerPlugin = {
   id: 'plate-boundaries',
   title: '板块边界',
+  group: '构造',
+  source: 'PB2002 板块边界（Bird 2003）',
+  license: 'ODC-BY 1.0',
+  updated: '2026-12',
   defaultVisible: false,
   color: '#9fb8cf',
   count: boundaryFile.segments.length,

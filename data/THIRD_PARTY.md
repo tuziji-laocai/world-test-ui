@@ -25,3 +25,28 @@
   outlines. No geometry was re-drawn.
 
 This notice must remain with any redistribution of the files.
+
+
+## NOAA ETOPO1
+
+- **Used in**: `data/terrain.jpg`
+- **Model**: Amante, C., & Eakins, B. W. (2009). ETOPO1 1 Arc-Minute Global Relief Model: Procedures, Data Sources and Analysis. NOAA Technical Memorandum NESDIS NGDC-24.
+- **Source**: NOAA/NCEI ETOPO1, accessed through the ERDDAP `etopo180` dataset (0.25° subset).
+- **Licence**: U.S. Government work / public domain.
+- **Changes**: downsampled to 0.25°, hypsometric colouring and hillshade, resized to 2048×1024 JPEG.
+- **Disclaimer**: not a survey-grade DEM; NOAA/ERDDAP make no warranty.
+
+## USGS Earthquake Catalog
+
+- **Used in**: `data/earthquakes.json`
+- **Source**: U.S. Geological Survey Earthquake Catalog, FDSN event query, M6.0+ 1970–2026 snapshot.
+- **Licence**: USGS public domain.
+- **Changes**: compacted to lon/lat/magnitude/depth/date/place; no geometry changes.
+
+## Smithsonian Global Volcanism Program
+
+- **Used in**: `data/volcanoes.json`
+- **Source**: Global Volcanism Program, Smithsonian Institution, *Volcanoes of the World* (Holocene), WFS snapshot.
+- **Citation**: Global Volcanism Program (2025). *Volcanoes of the World* (v. 5.5.3). <https://doi.org/10.5479/si.GVP.VOTW5-2025.5.3>
+- **Terms**: <https://volcano.si.edu/gvp_termsofuse.cfm>
+- **Changes**: compacted to name/location/elevation/type/country/last eruption/short summary; citation must remain.

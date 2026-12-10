@@ -144,6 +144,7 @@ export class GlobeApp implements MapBackend {
     this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 120)
     this.camera.position.set(0, 0, this.targetZoom)
     this.raycaster.params.Line.threshold = 0.012
+    this.raycaster.params.Points.threshold = 0.018
 
     const stars = this.createStars()
     this.starGeometry = stars.geometry
@@ -272,13 +273,17 @@ export class GlobeApp implements MapBackend {
     if (instance.pickables) this.pickables.push(...instance.pickables)
   }
 
-  listLayers(): Array<{ id: string; title: string; visible: boolean; color?: string; count?: number }> {
+  listLayers(): Array<{ id: string; title: string; visible: boolean; color?: string; count?: number; group?: string; source?: string; license?: string; updated?: string }> {
     return [...this.layers.values()].map(({ plugin, visible }) => ({
       id: plugin.id,
       title: plugin.title,
       visible,
       color: plugin.color,
       count: plugin.count,
+      group: plugin.group,
+      source: plugin.source,
+      license: plugin.license,
+      updated: plugin.updated,
     }))
   }
 
@@ -361,6 +366,14 @@ export class GlobeApp implements MapBackend {
       }
     }
 
+    if (featureHit?.object instanceof THREE.Points) {
+      const features = featureHit.object.userData.features as MapFeature[] | undefined
+      const index = featureHit.index
+      if (index !== undefined && features?.[index]?.lonLat) {
+        return { lonLat: features[index].lonLat, feature: features[index] }
+      }
+    }
+
     if (featureHit && (!sphereHit || featureHit.distance < sphereHit.distance)) {
       const feature = featureHit.object.userData.feature as MapFeature | undefined
       if (feature) {
@@ -375,6 +388,10 @@ export class GlobeApp implements MapBackend {
   }
 
   /** Project a lon/lat to canvas client coordinates; used by labels and tests. */
+  getSunDirectionVector(): THREE.Vector3 {
+    return this.sunDirection
+  }
+
   project(point: LonLat): { x: number; y: number; visible: boolean } {
     const local = lonLatToVec3(point, 1.01)
     const world = new THREE.Vector3(local.x, local.y, local.z).applyQuaternion(

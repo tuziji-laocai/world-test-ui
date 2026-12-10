@@ -5,6 +5,8 @@ import type { LayerPlugin } from '../core/types'
 export const graticuleLayer: LayerPlugin = {
   id: 'graticule',
   title: '经纬网',
+  group: '底图',
+  source: '程序生成 · WGS84 经纬网',
   defaultVisible: true,
   color: '#6fc2ff',
   create() {

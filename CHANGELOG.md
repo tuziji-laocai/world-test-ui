@@ -34,6 +34,9 @@
 - Plate metadata: type, approximate area, neighbours and Euler poles; structured detail rows, info-card "view plan"/"locate" actions, and richer small-plate summaries.
 - Rendering sharpness pass: plate fill texture 2048→4096 with anisotropy 8 and vector plate outlines, lighter fill opacity, 1024px label sprites without mipmaps, 3D pixel-ratio cap 2.5, 2D DPR cap 3, and a stronger coastline stroke.
 - Plate literature content: literature-based summaries for all 51 plates (10 major + 41 small), with lithosphere/crust, motion, boundaries, geological features and clickable references.
+- Layer groups: layer metadata (`group`, `source`, `license`, `updated`), a `底图 / 构造 / 自然 / 海洋 / 人文` tree, parent tri-state toggles, per-layer counts and source tooltips; dynamic legend.
+- Terrain/bathymetry: NOAA ETOPO1 0.25° downsampled relief texture, sun-aware shader overlay in 3D and translucent base in 2D.
+- Earthquakes and volcanoes: USGS M6+ 1970–2026 (7,962 points) and Smithsonian GVP Holocene (1,209) point layers with clickable details, depth/magnitude colours and dynamic legend.
 
 - PB2002 plate boundary layer with subduction zones highlighted, toggled from the footer.
 - Layer toggles are now generated from the registered layers, with a legend for boundaries.

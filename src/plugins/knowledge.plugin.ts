@@ -16,8 +16,19 @@ export default definePlugin({
   setup({ app }) {
     if (!APP_CONFIG.showKnowledgeLayers) return
     for (const error of knowledgePacks.errors) console.error('[knowledge]', error)
+    const groupFor = (category: string): string => {
+      if (category === '构造板块' || category === '地勘') return '构造'
+      if (category === '人文地理') return '人文'
+      if (category === '海洋地理') return '海洋'
+      if (category === '自然地理') return '自然'
+      return '其他'
+    }
     for (const group of knowledgePacks.groups) {
-      app.registerLayer(createKnowledgeLayer(group.category, group.entries, group.color))
+      const layer = createKnowledgeLayer(group.category, group.entries, group.color)
+      if (group.category === '地勘') layer.title = '火山地震带（示例）'
+      layer.group = groupFor(group.category)
+      layer.source = 'data/knowledge/*.json 示例数据包'
+      app.registerLayer(layer)
     }
   },
 })
