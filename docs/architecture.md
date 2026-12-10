@@ -15,12 +15,12 @@ terra-shell/
 │  │  ├─ types.ts      # ToolPlugin / LayerPlugin / ToolHost
 │  │  └─ viewpoint.ts  # 视角包与校验
 │  ├─ plugins/         # 自动发现的 *.plugin.ts（内置、测距、板块边界）
-│  ├─ layers/          # graticule.ts、plateBoundaries.ts
+│  ├─ layers/          # graticule、plateBoundaries、plateOverlay
 │  ├─ tools/           # builtin.ts、measure.ts
 │  ├─ knowledge/       # 知识类型、校验、数据包 loader
-│  ├─ plates/          # 板块多边形数据与类型
+│  ├─ plates/          # 板块 catalog、边界分类、多边形
 │  ├─ viewpoints/      # 示意视角包
-│  ├─ ui/              # 布局、工具栏、详情卡、插件 UI 插槽
+│  ├─ ui/              # 布局、详情、板块弹窗/列表、插件 UI 插槽
 │  └─ main.ts          # 启动、加载插件、绑定 UI
 ├─ templates/          # 工具/图层/视角/空白插件模板
 └─ scripts/new-plugin.mjs
@@ -37,7 +37,7 @@ terra-shell/
 - 球体材质是自定义 `ShaderMaterial`：按世界法线与太阳方向的点积混合昼夜颜色；太阳方向由直射点经球体当前旋转得到，因此拖动地球时昼夜面跟着地表走（便于查看，不是严格天体力学）。
 - 太阳面板支持日期输入 + 时间滑块；以 200ms 为节拍推进模拟时间：`1×` 实时、`60×`（1 秒 = 1 分钟）、`600×`；时间精确到秒，支持播放/暂停、现在、对准太阳；跨午夜会自动更新日期。
 - 相机距离由容器宽高比计算：`fitDistance = 1 / sin(limitingFov × 0.4)`，竖屏自动拉远。
-- 拾取使用 `Raycaster` 命中正面网格，取交点的 `uv` 反算经纬度；壳类型由 `LandIndex.isLand` 判定。
+- 拾取使用 `Raycaster` 命中正面网格，取交点的 `uv` 反算经纬度；壳类型由 `LandIndex.isLand` 判定。板块面片开启时，一个透明球面 `plateHit` 负责把点击反查为板块（标记和知识对象优先级更高）。
 
 ## 插件加载
 
@@ -63,23 +63,26 @@ src/plugins/*.plugin.ts
 `main.ts` 先尝试 `GlobeApp`（WebGL）；构造失败或 URL 带 `?2d` 时动态加载 `FlatMapApp`，并用同一个 `MapBackend` 接口驱动工具栏、详情卡、图层与太阳面板。
 
 - 等距圆柱投影；`normalizeLon` + 连续展开经度处理投影缝，绘制世界三份副本，避免跨缝多边形出现横条。
-- 画布层：陆海、经纬网、PB2002 边界、知识点/线/面、按太阳方向生成的昼夜纹理、太阳与选中标记。
+- 画布层：陆海、板块面片/名称、经纬网、PB2002 边界、知识点/线/面、按太阳方向生成的昼夜纹理、太阳与选中标记。
 - 交互：拖拽平移、滚轮/双指缩放、双击放大；移动/选择/查询三工具；知识命中支持点、线、面。
 - 与 3D 共用 `data/knowledge/*.json`、`subsolarPoint`、日期/时间/播放控制与详情构建。
 - 右上角 3D / 2D 切换会先把当前太阳时间、图层、工具、速度写入 `sessionStorage`，再带 `?2d` 重新加载；返回时恢复这些状态。WebGL 不可用时 3D 按钮置灰。
-- 限制：没有测距/标记编辑；没有 3D 倾斜；线段命中在投影缝附近可能偏差。
+- 限制：没有测距/标记编辑；没有 3D 倾斜；等高线为示意，不是真实 DEM。
 
 ## 板块详情
 
-- `data/plate-polygons.json` 保存 51 个板块（10 个主要 + 41 个小板块）的 PB2002 轮廓（0.1° 量化，ODC-BY）。
-- 全部 51 个板块在同一个「构造板块」图层；小板块用二级分类「小板块」区分。知识条目的 `DetailsModel.featureId` 命中板块时，`main.ts` 自动打开 `plateModal`。
+- **面片与标签**：3D 用 2048×1024 的等距圆柱 Canvas 纹理贴到 1.002 半径球面，主要板块用 Sprite 标签；2D 直接画在同一条 Canvas 上。颜色按主要/小板块区分，选中板块用金色高亮。
+- **点击**：3D 的 `plateHit` 透明球面把任意板块区域点击反查为 `plateAt()`；2D 用点在多边形内判定。标记、知识线/面/边界优先于面片命中。
+- **数据**：`data/plate-polygons.json` 保存 51 个板块轮廓；`data/plate-meta.json` 提供类型、面积、相邻板块与欧拉极；`data/knowledge/plates*.json` 提供代表点与简介。
+- **边界**：`data/plate-boundaries.json` 的 241 段带 `type`（divergent/convergent/transform）、`class`、`lengthKm`、`plateA/B`；3D/2D 按类型着色，点击弹出边界详情。
+- **UI**：同一「构造板块」图层，主要/小板块不同标记；图层面板显示条目计数；「板块列表」支持搜索/筛选，选中后定位并打开详情。
 - 平面图按板块中心展开经度，避免跨 180° 的轮廓断裂；等高线是高程场（分形噪声）在板块轮廓内裁剪后生成的示意，不来自真实 DEM。
 
 ## 数据流
 
 ```
 pointer → GlobeApp → 拖拽轨道 / 射线命中
-                    ├─ pickAt(): pickables（知识点）优先，其次球面 uv
+                    ├─ pickAt(): 标记/知识/边界 → plateHit 板块 → 球面 uv
                     ├─ hover → events('hover', point, feature) → 状态栏
                     └─ click → activeTool.onPointerUp(sample, host)
                                  ├─ sample.feature.details → 详情卡

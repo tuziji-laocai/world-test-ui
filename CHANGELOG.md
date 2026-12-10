@@ -28,6 +28,10 @@
 - Tectonic plate knowledge pack: 10 major plates with type, approximate area, representative point and boundary notes; new `构造板块` layer in both 3D and 2D.
 - Plate detail modal: clicking a plate marker opens a flat PB2002 outline map plus a procedurally generated schematic contour image (clearly labelled as non-real elevation); works in 3D and 2D.
 - Small plates: 41 additional PB2002 small plates (Caribbean, Cocos, Juan de Fuca, Scotia, etc.); all 51 plates share the `构造板块` layer and have plan/contour detail and marker click support. Small plates use the second-level category `小板块`.
+- Plate surfaces: equirectangular plate-fill overlay on the 3D globe, direct Canvas fills in 2D, major-plate name labels, selected gold highlight, and clickable plate regions in both views.
+- Plate hierarchy: major/small marker styles, layer item counts, major/small legend, and a searchable/filterable plate browser.
+- Boundary types: classified PB2002 boundary steps into divergent/convergent/transform, coloured 3D/2D lines, legend, and clickable boundary detail cards with class/length/adjacent plates.
+- Plate metadata: type, approximate area, neighbours and Euler poles; structured detail rows, info-card "view plan"/"locate" actions, and richer small-plate summaries.
 
 - PB2002 plate boundary layer with subduction zones highlighted, toggled from the footer.
 - Layer toggles are now generated from the registered layers, with a legend for boundaries.

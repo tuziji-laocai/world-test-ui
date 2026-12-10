@@ -1,5 +1,6 @@
-import plateJson from '../../data/plate-boundaries.json'
 import { knowledgePacks } from '../knowledge/packs'
+import { plateAt, plateCatalog } from '../plates/catalog'
+import { BOUNDARY_STYLES, boundaryFeature, boundaryFile } from '../plates/boundaries'
 import { featureForEntry } from '../knowledge/feature'
 import type { KnowledgeEntry, Position } from '../knowledge/types'
 import { moveTool, queryTool, selectTool } from '../tools/builtin'
@@ -22,27 +23,20 @@ import type {
 } from './types'
 import type { ViewpointPack } from './viewpoint'
 
-interface PlateFile {
-  segments: Array<{ kind: string; points: number[] }>
-}
-
 interface FlatLayer {
   id: string
   title: string
   visible: boolean
   color: string
   kind: 'graticule' | 'plates' | 'knowledge'
+  count?: number
   entries?: KnowledgeEntry[]
 }
-
-const plates = plateJson as unknown as PlateFile
 
 const OCEAN = '#07141f'
 const LAND = '#cba86c'
 const COAST = 'rgba(255, 233, 184, 0.22)'
 const GRATICULE = 'rgba(159, 210, 255, 0.16)'
-const PLATE_LINE = 'rgba(159, 184, 207, 0.65)'
-const PLATE_SUBDUCTION = 'rgba(255, 138, 92, 0.9)'
 
 const DEG = Math.PI / 180
 
@@ -111,6 +105,7 @@ export class FlatMapApp implements MapBackend {
 
   private activeTool: ToolPlugin | null = null
   private selection: LonLat | null = null
+  private selectedPlateId: string | null = null
   private sun: LonLat | null = null
   private shadeDirty = true
   private view = { lon: 0, lat: 0, zoom: 1 }
@@ -167,6 +162,7 @@ export class FlatMapApp implements MapBackend {
       visible: false,
       color: '#9fb8cf',
       kind: 'plates',
+      count: boundaryFile.segments.length,
     })
     for (const error of knowledgePacks.errors) console.warn('[knowledge]', error)
     for (const group of knowledgePacks.groups) {
@@ -176,6 +172,7 @@ export class FlatMapApp implements MapBackend {
         visible: false,
         color: group.color,
         kind: 'knowledge',
+        count: group.entries.length,
         entries: group.entries,
       })
     }
@@ -241,6 +238,7 @@ export class FlatMapApp implements MapBackend {
       title: layer.title,
       visible: layer.visible,
       color: layer.color,
+      count: layer.count,
     }))
   }
 
@@ -254,6 +252,11 @@ export class FlatMapApp implements MapBackend {
   setSelection(point: LonLat | null): void {
     this.selection = point
     this.events.emit('selection:change', { point })
+    this.scheduleDraw()
+  }
+
+  highlightPlate(id: string | null): void {
+    this.selectedPlateId = id
     this.scheduleDraw()
   }
 
@@ -382,6 +385,7 @@ export class FlatMapApp implements MapBackend {
     ctx.fillRect(0, 0, this.width, this.height)
 
     this.drawLand(ctx, scale)
+    this.drawPlateRegions(ctx, scale)
     this.drawGraticule(ctx, scale)
     this.drawPlates(ctx, scale)
     this.drawKnowledge(ctx, scale)
@@ -479,6 +483,61 @@ export class FlatMapApp implements MapBackend {
     }
   }
 
+  private drawPlateRegions(ctx: CanvasRenderingContext2D, scale: number): void {
+    const layer = this.layers.get('knowledge.构造板块')
+    if (!layer?.visible) return
+    const ordered = [...plateCatalog].sort((a, b) => {
+      if (a.id === this.selectedPlateId) return 1
+      if (b.id === this.selectedPlateId) return -1
+      return 0
+    })
+    for (const info of ordered) {
+      const selected = info.id === this.selectedPlateId
+      const fill = selected
+        ? 'rgba(255, 224, 138, 0.3)'
+        : info.meta.major
+          ? 'rgba(183, 155, 255, 0.14)'
+          : 'rgba(127, 214, 193, 0.09)'
+      const line = selected
+        ? '#ffe08a'
+        : info.meta.major
+          ? 'rgba(183, 155, 255, 0.52)'
+          : 'rgba(127, 214, 193, 0.42)'
+      ctx.fillStyle = fill
+      ctx.strokeStyle = line
+      ctx.lineWidth = selected ? 2.4 : 1
+      for (const ring of info.polygon.rings) {
+        const points: Position[] = []
+        for (let i = 0; i < ring.length; i += 2) {
+          points.push([ring[i] * 0.1, ring[i + 1] * 0.1])
+        }
+        this.drawWithCopies(
+          scale,
+          (offset) => this.tracePolyline(ctx, points, scale, true, offset),
+          () => {
+            ctx.fill()
+            ctx.stroke()
+          },
+        )
+      }
+    }
+
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.font = '600 11px "PingFang SC", "Noto Sans SC", system-ui, sans-serif'
+    for (const info of plateCatalog.filter((item) => item.meta.major)) {
+      if (!info.entry.location) continue
+      const point = this.projectLocal(info.entry.location)
+      if (!point.visible) continue
+      const selected = info.id === this.selectedPlateId
+      ctx.lineWidth = 3
+      ctx.strokeStyle = 'rgba(4, 10, 18, 0.75)'
+      ctx.strokeText(info.name, point.x, point.y)
+      ctx.fillStyle = selected ? '#ffe08a' : '#e8dcff'
+      ctx.fillText(info.name, point.x, point.y)
+    }
+  }
+
   private drawGraticule(ctx: CanvasRenderingContext2D, scale: number): void {
     const layer = this.layers.get('graticule')
     if (!layer?.visible) return
@@ -508,9 +567,10 @@ export class FlatMapApp implements MapBackend {
     const layer = this.layers.get('plate-boundaries')
     if (!layer?.visible) return
     ctx.lineWidth = 1.5
-    for (const segment of plates.segments) {
-      ctx.strokeStyle = segment.kind === 'subduction' ? PLATE_SUBDUCTION : PLATE_LINE
-      const points = Float64Array.from(segment.points.map((value) => value))
+    for (const segment of boundaryFile.segments) {
+      const style = BOUNDARY_STYLES[segment.type] ?? BOUNDARY_STYLES.other
+      ctx.strokeStyle = style.color
+      const points = Float64Array.from(segment.points)
       this.drawWithCopies(
         scale,
         (offset) => this.traceFlat(ctx, points, scale, false, offset),
@@ -597,14 +657,15 @@ export class FlatMapApp implements MapBackend {
         if (!entry.location) continue
         const point = this.projectLocal(entry.location)
         if (!point.visible) continue
-        ctx.fillStyle = layer.color
+        const small = layer.id === 'knowledge.构造板块' && entry.categoryPath[1] === '小板块'
+        ctx.fillStyle = small ? '#7fd6c1' : layer.color
         ctx.globalAlpha = 0.18
         ctx.beginPath()
-        ctx.arc(point.x, point.y, 9, 0, Math.PI * 2)
+        ctx.arc(point.x, point.y, small ? 7 : 9, 0, Math.PI * 2)
         ctx.fill()
         ctx.globalAlpha = 1
         ctx.beginPath()
-        ctx.arc(point.x, point.y, 4, 0, Math.PI * 2)
+        ctx.arc(point.x, point.y, small ? 3 : 4, 0, Math.PI * 2)
         ctx.fill()
       }
     }
@@ -744,7 +805,56 @@ export class FlatMapApp implements MapBackend {
         }
       }
     }
+
+    const boundaryLayer = this.layers.get('plate-boundaries')
+    if (boundaryLayer?.visible) {
+      const boundary = this.findBoundaryAt(x, y)
+      if (boundary) return boundary
+    }
+
+    const plateLayer = this.layers.get('knowledge.构造板块')
+    if (plateLayer?.visible) {
+      const plate = plateAt(point)
+      if (plate) return featureForEntry(plate.entry)
+    }
     return undefined
+  }
+
+  private findBoundaryAt(x: number, y: number): ReturnType<typeof boundaryFeature> | null {
+    const scale = this.scale()
+    const worldWidth = 360 * scale
+    const offsets = [-worldWidth, 0, worldWidth]
+    for (let index = 0; index < boundaryFile.segments.length; index += 1) {
+      const segment = boundaryFile.segments[index]
+      const points = segment.points
+      let previousLon = points[0]
+      let unwrapped = previousLon
+      let previousX = 0
+      let previousY = 0
+      for (let i = 0; i < points.length; i += 2) {
+        const lon = points[i]
+        const lat = points[i + 1]
+        if (i > 0) {
+          let delta = lon - previousLon
+          if (delta > 180) delta -= 360
+          else if (delta < -180) delta += 360
+          unwrapped += delta
+        }
+        const px = this.width / 2 + (unwrapped - this.view.lon) * scale
+        const py = this.height / 2 - (lat - this.view.lat) * scale
+        if (i > 0) {
+          for (const offset of offsets) {
+            if (segmentDistance(x, y, previousX + offset, previousY, px + offset, py) <= 6) {
+              return boundaryFeature(segment, index)
+            }
+          }
+        }
+        previousLon = lon
+        previousX = px
+        previousY = py
+      }
+    }
+    return null
   }
 
   private nearLine(points: Position[], x: number, y: number): boolean {

@@ -13,6 +13,7 @@ export interface LayoutRefs {
   layersList: HTMLElement
   layersCount: HTMLElement
   layersClose: HTMLButtonElement
+  layersPlates: HTMLButtonElement
   legend: HTMLElement
   solarPoint: HTMLElement
   solarDate: HTMLInputElement
@@ -82,8 +83,9 @@ export function createLayout(root: HTMLElement): LayoutRefs {
           </div>
         </section>
         <div class="legend" id="legend" hidden>
-          <span><i class="swatch boundary"></i>板块边界</span>
-          <span><i class="swatch subduction"></i>俯冲带</span>
+          <span><i class="swatch divergent"></i>离散</span>
+          <span><i class="swatch convergent"></i>汇聚</span>
+          <span><i class="swatch transform"></i>转换</span>
         </div>
         <aside class="info-rail" id="info-rail" hidden aria-live="polite">
           <div class="info-head">
@@ -111,7 +113,10 @@ export function createLayout(root: HTMLElement): LayoutRefs {
       <div class="layers-panel" id="layers-panel" hidden>
         <div class="layers-head">
           <span>图层</span>
-          <button class="icon-btn" id="layers-close" type="button" aria-label="关闭图层面板">×</button>
+          <div class="layers-head-actions">
+            <button class="layers-plates" id="layers-plates" type="button">板块列表</button>
+            <button class="icon-btn" id="layers-close" type="button" aria-label="关闭图层面板">×</button>
+          </div>
         </div>
         <div class="layers-list" id="layers-list"></div>
       </div>
@@ -138,6 +143,7 @@ export function createLayout(root: HTMLElement): LayoutRefs {
     layersList: must(root, '#layers-list'),
     layersCount: must(root, '#layers-count'),
     layersClose: must(root, '#layers-close'),
+    layersPlates: must(root, '#layers-plates'),
     legend: must(root, '#legend'),
     solarPoint: must(root, '#solar-point'),
     solarDate: must(root, '#solar-date'),

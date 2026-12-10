@@ -8,6 +8,7 @@ export interface LayerSummary {
   title: string
   visible: boolean
   color?: string
+  count?: number
 }
 
 /**
@@ -23,6 +24,7 @@ export interface MapBackend {
   listLayers(): LayerSummary[]
   setLayerVisible(id: string, visible: boolean): void
   setSelection(point: LonLat | null): void
+  highlightPlate(id: string | null): void
   showDetails(details: DetailsModel): void
   clearDetails(): void
   pick(clientX: number, clientY: number): LonLat | null

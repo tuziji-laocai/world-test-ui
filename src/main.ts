@@ -2,6 +2,9 @@ import './style.css'
 import { APP_CONFIG } from './config'
 import { GlobeApp } from './core/app'
 import type { MapBackend } from './core/backend'
+import type { DetailsModel } from './core/types'
+import { featureForEntry } from './knowledge/feature'
+import { plateAt, plateById, type PlateInfo } from './plates/catalog'
 import type { FlatMapApp } from './core/flatMap'
 import { formatLat, formatLon, formatLonLat, type LandFile } from './core/geo'
 import { validatePlugin } from './core/plugin'
@@ -11,7 +14,8 @@ import { schematicViewpoint } from './viewpoints/schematic'
 import { renderDetails } from './ui/details'
 import { createUiHost } from './ui/host'
 import { createLayout, type LayoutRefs } from './ui/layout'
-import { closePlateModal, hasPlate, openPlateModal } from './ui/plateModal'
+import { closePlateModal, openPlateModal } from './ui/plateModal'
+import { openPlateBrowser } from './ui/plateBrowser'
 import { renderToolbar, updateToolbar } from './ui/toolbar'
 
 interface SavedView {
@@ -62,8 +66,22 @@ function renderLayerPanel(refs: LayoutRefs, app: MapBackend): void {
     dot.className = 'layer-dot'
     dot.style.background = layer.color ?? '#9fb8cf'
     const text = document.createElement('span')
+    text.className = 'layer-name'
     text.textContent = layer.title
     item.append(input, dot, text)
+    if (layer.count !== undefined) {
+      const count = document.createElement('span')
+      count.className = 'layer-count'
+      count.textContent = String(layer.count)
+      item.append(count)
+    }
+    if (layer.id === 'knowledge.构造板块') {
+      const legend = document.createElement('span')
+      legend.className = 'layer-sublegend'
+      legend.innerHTML =
+        '<i class="mini-dot major"></i>主要 10 <i class="mini-dot small"></i>小板块 41'
+      item.append(legend)
+    }
     return item
   })
   refs.layersList.replaceChildren(...items)
@@ -96,6 +114,37 @@ function syncNotice(refs: LayoutRefs, app: MapBackend): void {
   }
   refs.noticeText.textContent = text
   refs.notice.hidden = false
+}
+
+function focusPlate(app: MapBackend, info: PlateInfo, isFlat: boolean): void {
+  if (!info.entry.location) return
+  app.setInitialView(info.entry.location.lon, info.entry.location.lat)
+  app.setSelection(info.entry.location)
+  app.zoom(isFlat ? 2.2 : 0.75)
+}
+
+function renderPlateActions(
+  refs: LayoutRefs,
+  details: DetailsModel | null,
+  app: MapBackend,
+  isFlat: boolean,
+): void {
+  refs.info.querySelector('.info-actions')?.remove()
+  if (!details?.featureId) return
+  const info = plateById.get(details.featureId)
+  if (!info) return
+  const actions = document.createElement('div')
+  actions.className = 'info-actions'
+  const open = document.createElement('button')
+  open.type = 'button'
+  open.textContent = '查看平面图'
+  open.addEventListener('click', () => openPlateModal(info.id, details.title, details.note))
+  const locate = document.createElement('button')
+  locate.type = 'button'
+  locate.textContent = '定位到板块'
+  locate.addEventListener('click', () => focusPlate(app, info, isFlat))
+  actions.append(open, locate)
+  refs.info.append(actions)
 }
 
 async function boot(): Promise<void> {
@@ -359,9 +408,12 @@ async function boot(): Promise<void> {
         : (tool?.hint ?? '')
   })
   app.events.on('details:change', ({ details }) => {
+    const plate = details?.featureId ? plateById.get(details.featureId) : null
+    app.highlightPlate(plate?.id ?? null)
     renderDetails(refs, details)
-    if (details?.featureId && hasPlate(details.featureId)) {
-      openPlateModal(details.featureId, details.title, details.note)
+    renderPlateActions(refs, details, app, isFlat)
+    if (plate) {
+      openPlateModal(plate.id, details?.title ?? plate.name, details?.note)
     } else {
       closePlateModal()
     }
@@ -371,11 +423,15 @@ async function boot(): Promise<void> {
       refs.coordReadout.textContent = ''
       return
     }
+    const plateLayer = app.listLayers().find((layer) => layer.id === 'knowledge.构造板块')
+    const plate = plateLayer?.visible ? plateAt(point) : null
     const label = feature
       ? feature.details.title
-      : app.land.isLand(point.lon, point.lat)
-        ? '陆壳'
-        : '洋壳'
+      : plate
+        ? plate.name
+        : app.land.isLand(point.lon, point.lat)
+          ? '陆壳'
+          : '洋壳'
     refs.coordReadout.textContent = `${formatLonLat(point)} · ${label}`
   })
   app.events.on('viewpoint:change', () => syncViewpoint(refs, app))
@@ -393,6 +449,18 @@ async function boot(): Promise<void> {
   })
   refs.layersClose.addEventListener('click', () => {
     setLayersOpen(refs, false)
+  })
+  refs.layersPlates.addEventListener('click', () => {
+    openPlateBrowser((info) => {
+      app.setLayerVisible('knowledge.构造板块', true)
+      renderLayerPanel(refs, app)
+      if (!info.entry.location) return
+      app.setInitialView(info.entry.location.lon, info.entry.location.lat)
+      app.setSelection(info.entry.location)
+      app.showDetails(featureForEntry(info.entry).details)
+      app.zoom(isFlat ? 2.2 : 0.75)
+      setLayersOpen(refs, false)
+    })
   })
   document.addEventListener('pointerdown', (event) => {
     if (refs.layersPanel.hidden) return

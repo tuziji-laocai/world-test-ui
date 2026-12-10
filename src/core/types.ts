@@ -79,5 +79,7 @@ export interface LayerPlugin {
   defaultVisible?: boolean
   /** Optional swatch colour shown in the layer panel. */
   color?: string
+  /** Optional item count shown next to the layer title. */
+  count?: number
   create(): LayerInstance
 }

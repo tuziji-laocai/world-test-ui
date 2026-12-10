@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { lonLatToVec3 } from '../core/geo'
+import { addPlateOverlay } from './plateOverlay'
 import type { LayerPlugin, MapFeature } from '../core/types'
 import { featureForEntry } from '../knowledge/feature'
 import type { KnowledgeEntry, Position } from '../knowledge/types'
@@ -223,17 +224,21 @@ function addPoint(
   if (!entry.location) return
   const vector = lonLatToVec3(entry.location, LINE_RADIUS)
   const position = new THREE.Vector3(vector.x, vector.y, vector.z)
+  const smallPlate = entry.categoryPath[0] === '构造板块' && entry.categoryPath[1] === '小板块'
+  const dotRadius = smallPlate ? 0.008 : DOT_RADIUS * 1.08
+  const hitRadius = smallPlate ? 0.019 : HIT_RADIUS
+  const pointColor = smallPlate ? '#7fd6c1' : color
 
-  const dotGeometry = new THREE.SphereGeometry(DOT_RADIUS, 12, 12)
-  const dotMaterial = new THREE.MeshBasicMaterial({ color })
+  const dotGeometry = new THREE.SphereGeometry(dotRadius, 12, 12)
+  const dotMaterial = new THREE.MeshBasicMaterial({ color: pointColor })
   const dot = new THREE.Mesh(dotGeometry, dotMaterial)
   dot.position.copy(position)
   dot.renderOrder = 8
   group.add(dot)
 
-  const haloGeometry = new THREE.SphereGeometry(DOT_RADIUS * 2.2, 12, 12)
+  const haloGeometry = new THREE.SphereGeometry(dotRadius * 2.2, 12, 12)
   const haloMaterial = new THREE.MeshBasicMaterial({
-    color,
+    color: pointColor,
     transparent: true,
     opacity: 0.14,
     depthWrite: false,
@@ -244,7 +249,7 @@ function addPoint(
   halo.renderOrder = 7
   group.add(halo)
 
-  const hitGeometry = new THREE.SphereGeometry(HIT_RADIUS, 8, 8)
+  const hitGeometry = new THREE.SphereGeometry(hitRadius, 8, 8)
   const hitMaterial = new THREE.MeshBasicMaterial({
     transparent: true,
     opacity: 0,
@@ -272,10 +277,13 @@ export function createKnowledgeLayer(
     id: `knowledge.${category}`,
     title: category,
     color,
+    count: entries.length,
     defaultVisible: false,
     create() {
       const group = new THREE.Group()
       const pickables: THREE.Object3D[] = []
+      const disposeOverlay =
+        category === '构造板块' ? addPlateOverlay(group) : null
 
       for (const entry of entries) {
         const feature = featureForEntry(entry)
@@ -307,6 +315,7 @@ export function createKnowledgeLayer(
         object: group,
         pickables,
         dispose() {
+          disposeOverlay?.()
           group.traverse((object) => {
             const mesh = object as THREE.Mesh
             if (mesh.geometry) mesh.geometry.dispose()

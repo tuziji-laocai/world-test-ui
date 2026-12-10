@@ -10,6 +10,9 @@ import {
 import type { MapBackend } from './backend'
 import { describePlace } from './place'
 import { createLandCanvas } from './texture'
+import { createPlateHighlightMesh, disposePlateObject } from '../layers/plateOverlay'
+import { featureForEntry } from '../knowledge/feature'
+import { plateAt } from '../plates/catalog'
 import type {
   DetailsModel,
   LayerInstance,
@@ -75,6 +78,8 @@ export class GlobeApp implements MapBackend {
   private readonly globeGroup = new THREE.Group()
   private readonly overlayGroup = new THREE.Group()
   private readonly selectionMarker: THREE.Group
+  private readonly plateHit: THREE.Mesh
+  private plateHighlight: THREE.Object3D | null = null
   private readonly sunMarker: THREE.Group
   private readonly sunDirection = new THREE.Vector3(0, 0, 1)
   private readonly sunLocal = new THREE.Vector3(0, 0, 1)
@@ -189,6 +194,13 @@ export class GlobeApp implements MapBackend {
     this.globeGroup.add(this.selectionMarker)
     this.sunMarker = this.createSunMarker()
     this.globeGroup.add(this.sunMarker)
+    this.plateHit = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 32, 32),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+    )
+    this.plateHit.userData.plateHit = true
+    this.globeGroup.add(this.plateHit)
+    this.pickables.push(this.plateHit)
     this.scene.add(this.globeGroup)
 
     this.host = {
@@ -260,12 +272,13 @@ export class GlobeApp implements MapBackend {
     if (instance.pickables) this.pickables.push(...instance.pickables)
   }
 
-  listLayers(): Array<{ id: string; title: string; visible: boolean; color?: string }> {
+  listLayers(): Array<{ id: string; title: string; visible: boolean; color?: string; count?: number }> {
     return [...this.layers.values()].map(({ plugin, visible }) => ({
       id: plugin.id,
       title: plugin.title,
       visible,
       color: plugin.color,
+      count: plugin.count,
     }))
   }
 
@@ -337,6 +350,16 @@ export class GlobeApp implements MapBackend {
     const featureHit =
       this.pickables.length > 0 ? this.raycaster.intersectObjects(this.pickables, false)[0] : undefined
     const sphereHit = this.raycaster.intersectObject(this.frontMesh, false)[0]
+
+    if (featureHit?.object === this.plateHit) {
+      const plateLayer = this.layers.get('knowledge.构造板块')
+      if (plateLayer?.visible) {
+        const local = featureHit.object.worldToLocal(featureHit.point.clone())
+        const lonLat = vec3ToLonLat(local)
+        const plate = plateAt(lonLat)
+        if (plate) return { lonLat, feature: featureForEntry(plate.entry) }
+      }
+    }
 
     if (featureHit && (!sphereHit || featureHit.distance < sphereHit.distance)) {
       const feature = featureHit.object.userData.feature as MapFeature | undefined
@@ -410,6 +433,19 @@ export class GlobeApp implements MapBackend {
     this.targetZoom = clamp(this.targetZoom * factor, this.zoomMin, this.zoomMax)
   }
 
+  highlightPlate(id: string | null): void {
+    if (this.plateHighlight) {
+      this.globeGroup.remove(this.plateHighlight)
+      disposePlateObject(this.plateHighlight)
+      this.plateHighlight = null
+    }
+    if (!id) return
+    const mesh = createPlateHighlightMesh(id)
+    if (!mesh) return
+    this.globeGroup.add(mesh)
+    this.plateHighlight = mesh
+  }
+
   dispose(): void {
     if (this.disposed) return
     this.disposed = true
@@ -424,6 +460,11 @@ export class GlobeApp implements MapBackend {
     this.canvas.removeEventListener('dblclick', this.onDoubleClick)
     this.activeTool?.onDeactivate?.(this.host)
     this.activeTool = null
+    if (this.plateHighlight) {
+      this.globeGroup.remove(this.plateHighlight)
+      disposePlateObject(this.plateHighlight)
+      this.plateHighlight = null
+    }
     for (const layer of this.layers.values()) {
       this.globeGroup.remove(layer.instance.object)
       layer.instance.dispose?.()
@@ -434,6 +475,8 @@ export class GlobeApp implements MapBackend {
     this.viewpoints.clear()
     this.events.clear()
     this.sphereGeometry.dispose()
+    this.plateHit.geometry.dispose()
+    ;(this.plateHit.material as THREE.Material).dispose()
     this.texture.dispose()
     this.starGeometry.dispose()
     this.starMaterial.dispose()
