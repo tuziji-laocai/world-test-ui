@@ -4,6 +4,7 @@ import metaJson from '../../data/plate-meta.json'
 import { platePolygons, type PlatePolygon } from './data'
 import type { KnowledgeEntry } from '../knowledge/types'
 import { normalizeLon, type LonLat } from '../core/geo'
+import { contentFor, type PlateContent } from './content'
 
 interface PlateMeta {
   code: string
@@ -27,6 +28,7 @@ export interface PlateInfo {
   polygon: PlatePolygon
   meta: PlateMeta
   bbox: { minLon: number; maxLon: number; minLat: number; maxLat: number }
+  content: PlateContent | undefined
 }
 
 const entries = [
@@ -66,6 +68,7 @@ export const plateCatalog: PlateInfo[] = entries
       polygon,
       meta: plateMeta,
       bbox: bboxOf(polygon),
+      content: contentFor(entry.id),
     }
   })
   .filter((item): item is PlateInfo => Boolean(item))

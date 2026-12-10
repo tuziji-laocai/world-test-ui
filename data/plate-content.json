@@ -1,0 +1,681 @@
+{
+  "version": 1,
+  "plates": {
+    "pacific-plate": {
+      "lithosphere": "大洋型",
+      "crust": "以玄武质大洋地壳为主，几乎不含大陆地壳；洋壳厚度通常约 5–10 km。",
+      "overview": [
+        "太平洋板块是地球表面最大的构造板块，面积约 1.033 亿平方公里，主体位于太平洋盆地。它大部分由年轻到中生代的大洋岩石圈组成，只在少数边缘携带大陆碎片或增生的岛弧地体。",
+        "板块东侧以太平洋-南极、太平洋-纳斯卡等洋中脊扩张，西侧和北侧则沿阿留申、千岛-堪察加、日本、伊豆-小笠原、马里亚纳、汤加-克马德克等俯冲带消亡，构成环太平洋火山地震带的主体。"
+      ],
+      "features": [
+        "夏威夷-皇帝海山链记录了太平洋板块在热点上方的长期移动，是研究板块运动方向变化的经典对象。",
+        "环太平洋俯冲带集中了大量深源地震、火山岛弧和海沟；马里亚纳海沟的挑战者深渊是已知最深的海沟之一。",
+        "东太平洋海隆是快速扩张中心，局部全扩张速率可超过 15 cm/年。",
+        "太平洋板块内部还分布着大量海山、洋底高原和断裂带，记录了洋壳形成与冷却过程。"
+      ],
+      "boundaries": [
+        "东侧：东太平洋海隆，与纳斯卡、南极等板块分离。",
+        "北侧：阿留申俯冲带，与北美板块相邻。",
+        "西侧：伊豆-小笠原、马里亚纳、汤加-克马德克等俯冲带，与菲律宾海、澳大利亚等板块相邻。",
+        "东缘：圣安地列斯转换断层，与北美板块发生右旋走滑。"
+      ],
+      "motion": "整体向西北运动，量级约 7–10 cm/年；不同参考框架和板块部位有差异，精确欧拉极见上方数据行。",
+      "sources": [
+        {
+          "label": "USGS · This Dynamic Earth — Ring of Fire",
+          "url": "https://pubs.usgs.gov/gip/dynamic/fire.html"
+        },
+        {
+          "label": "USGS · This Dynamic Earth — Understanding plate motions",
+          "url": "https://pubs.usgs.gov/gip/dynamic/understanding.html"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        },
+        {
+          "label": "Argus et al. (2011), NNR-MORVEL56",
+          "url": "https://doi.org/10.1029/2011GC003751"
+        }
+      ]
+    },
+    "north-american-plate": {
+      "lithosphere": "大陆型 / 混合型",
+      "crust": "以北美大陆的前寒武纪克拉通和显生宙造山带为核心，边缘包含大西洋、北冰洋和东太平洋的大洋地壳。",
+      "overview": [
+        "北美板块面积约 7590 万平方公里，覆盖北美大陆、格陵兰、巴芬湾以及相邻的大西洋和北冰洋部分洋壳。它是典型的“大陆核 + 大洋边缘”板块。",
+        "板块东侧以大西洋中脊与欧亚、非洲板块分离，西侧与太平洋板块之间由圣安地列斯转换断层和喀斯喀特俯冲带等复杂边界相接，南侧与加勒比板块相邻。"
+      ],
+      "features": [
+        "圣安地列斯断层是少数出露在陆地上的大型转换断层，太平洋板块相对北美板块以约 5 cm/年的量级向西北滑移。",
+        "喀斯喀特俯冲带位于北美西岸，胡安·德富卡板块向下俯冲，形成喀斯喀特火山弧和强震风险。",
+        "盆岭省、黄石热点和大盆地记录了板块西部伸展、岩浆活动与地壳改造。",
+        "大西洋中脊穿过冰岛，是北美与欧亚板块分离的典型洋中脊。"
+      ],
+      "boundaries": [
+        "东侧：大西洋中脊，与欧亚板块、非洲板块分离。",
+        "西侧：圣安地列斯转换断层与太平洋板块；北段为喀斯喀特俯冲带。",
+        "南侧：与加勒比板块、南美板块的复杂边界。",
+        "北侧：北冰洋洋中脊与欧亚板块相接。"
+      ],
+      "motion": "整体向西南偏西运动，约 2 cm/年量级；西部边界受太平洋板块和胡安·德富卡板块影响，局部差异明显。",
+      "sources": [
+        {
+          "label": "USGS · This Dynamic Earth — Understanding plate motions",
+          "url": "https://pubs.usgs.gov/gip/dynamic/understanding.html"
+        },
+        {
+          "label": "USGS · Stress origins and earthquake potentials in Cascadia",
+          "url": "https://pubs.usgs.gov/publication/70015859"
+        },
+        {
+          "label": "USGS · Professional Paper 50, Plate Tectonics",
+          "url": "https://pubs.usgs.gov/cp/50/report.pdf"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "eurasian-plate": {
+      "lithosphere": "大陆型",
+      "crust": "以欧亚大陆的古老克拉通、褶皱带和沉积盆地为主，东缘和西缘包含部分大洋地壳。",
+      "overview": [
+        "欧亚板块面积约 6780 万平方公里，从大西洋中脊一直延伸到西太平洋俯冲带，是面积最大的大陆型板块之一。",
+        "它由多个前寒武纪克拉通和古生代、中生代造山带拼合而成；南缘与印度、阿拉伯板块碰撞形成阿尔卑斯-喜马拉雅造山带，东缘则与太平洋、菲律宾海板块发生俯冲。"
+      ],
+      "features": [
+        "喜马拉雅山和青藏高原是印度板块与欧亚板块持续碰撞的产物，碰撞始于约 40–50 Ma。",
+        "阿尔卑斯、扎格罗斯和高加索等山系记录了非洲、阿拉伯板块与欧亚板块的汇聚。",
+        "贝加尔裂谷是大陆内部伸展的典型例子，显示板块内部并非刚性不变。",
+        "日本海、千岛弧和堪察加半岛附近的俯冲带构成欧亚东缘的重要地震火山带。"
+      ],
+      "boundaries": [
+        "西侧：大西洋中脊，与北美板块分离。",
+        "南侧：与非洲、阿拉伯、印度板块碰撞，形成阿尔卑斯-喜马拉雅带。",
+        "东侧：与太平洋、菲律宾海板块之间的俯冲带和边缘海。",
+        "北侧：北冰洋洋中脊与北美板块相接。"
+      ],
+      "motion": "整体向东到东南运动，约 1–2 cm/年量级；南缘受印度板块碰撞强烈改造。",
+      "sources": [
+        {
+          "label": "USGS · This Dynamic Earth — The Himalayas",
+          "url": "https://pubs.usgs.gov/gip/dynamic/himalaya.html"
+        },
+        {
+          "label": "USGS · Seismicity of the Himalaya and vicinity",
+          "url": "https://www.usgs.gov/publications/seismicity-earth-1900-2010-himalaya-and-vicinity"
+        },
+        {
+          "label": "USGS · Professional Paper 50, Plate Tectonics",
+          "url": "https://pubs.usgs.gov/cp/50/report.pdf"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "african-plate": {
+      "lithosphere": "大陆型 / 混合型",
+      "crust": "以非洲大陆的克拉通和古老造山带为主，东侧和北侧边缘包含红海、亚丁湾等新生大洋地壳。",
+      "overview": [
+        "非洲板块面积约 6130 万平方公里，覆盖非洲大陆及相邻的大西洋、印度洋部分洋壳。它正在被东非大裂谷和红海-亚丁湾扩张带逐渐拆分。",
+        "北侧与欧亚板块在 地中海一带汇聚，西侧以大西洋中脊与南美、北美板块分离，东侧的红海和亚丁湾则记录了阿拉伯板块从非洲的分离。"
+      ],
+      "features": [
+        "东非大裂谷是大陆张裂的经典地区，裂谷沿线的火山和地震活动记录了非洲板块内部的伸展。",
+        "阿法尔三角是阿拉伯板块、努比亚板块和索马里板块的三联点，红海、亚丁湾和东非裂谷在此交汇。",
+        "非洲板块北部与欧亚板块碰撞，形成阿特拉斯、亚平宁等山系和地中海地震带。",
+        "非洲板块内部还包含刚果克拉通、卡普瓦尔克拉通等古老陆核。"
+      ],
+      "boundaries": [
+        "西侧：大西洋中脊，与南美、北美板块分离。",
+        "北侧：与欧亚板块汇聚，形成地中海-阿尔卑斯带。",
+        "东侧：红海、亚丁湾扩张带与阿拉伯板块分离；东非裂谷将努比亚与索马里块体分开。",
+        "南侧：与南极板块之间以洋中脊相接。"
+      ],
+      "motion": "整体向东北运动，约 2 cm/年量级；努比亚与索马里块体之间的相对运动仍在进行。",
+      "sources": [
+        {
+          "label": "USGS · This Dynamic Earth — East Africa",
+          "url": "https://pubs.usgs.gov/gip/dynamic/East_Africa.html"
+        },
+        {
+          "label": "USGS · This Dynamic Earth — Understanding plate motions",
+          "url": "https://pubs.usgs.gov/gip/dynamic/understanding.html"
+        },
+        {
+          "label": "USGS · Professional Paper 50, Plate Tectonics",
+          "url": "https://pubs.usgs.gov/cp/50/report.pdf"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "antarctic-plate": {
+      "lithosphere": "大陆型 / 海洋型",
+      "crust": "以东南极和西南极的大陆地壳为核心，周围被广阔的大洋地壳包围；大部分被冰盖覆盖。",
+      "overview": [
+        "南极板块面积约 6090 万平方公里，以南极大陆及周围海域为主体。它几乎被全球洋中脊系统环绕，是典型的“被扩张中心包围”的板块。",
+        "南极板块的运动速度相对较慢；四周的洋中脊不断生成新洋壳，使其与非洲、南美、澳大利亚、太平洋等板块分离。"
+      ],
+      "features": [
+        "横贯南极山脉、东南极克拉通和西南极裂谷系统记录了南极大陆的长期构造演化。",
+        "南极板块周边几乎全部是离散边界，缺少大规模俯冲带，地震活动以洋中脊和板内地震为主。",
+        "南极冰盖的变化与板块运动、地热和海洋过程相互作用，是研究全球气候变化的重要背景。",
+        "斯科舍板块和南桑威奇俯冲带位于南极板块与南美板块之间，是南大洋重要的地震火山带。"
+      ],
+      "boundaries": [
+        "四周：太平洋-南极海岭、东南印度洋海岭、大西洋-印度洋海岭等洋中脊。",
+        "北侧：与非洲、南美、澳大利亚、太平洋等板块分离。",
+        "东北侧：斯科舍板块和南桑威奇俯冲带。"
+      ],
+      "motion": "整体运动缓慢，约 1 cm/年量级；四周洋中脊扩张速率差异较大。",
+      "sources": [
+        {
+          "label": "USGS · Antarctic Plate boundary zone",
+          "url": "https://pubs.usgs.gov/of/2007/1047/ea/of2007-1047ea088.pdf"
+        },
+        {
+          "label": "USGS · Professional Paper 50, Plate Tectonics",
+          "url": "https://pubs.usgs.gov/cp/50/report.pdf"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "Argus et al. (2011), NNR-MORVEL56",
+          "url": "https://doi.org/10.1029/2011GC003751"
+        }
+      ]
+    },
+    "indo-australian-plate": {
+      "lithosphere": "大陆型 / 海洋型",
+      "crust": "包含印度大陆、澳大利亚大陆及印度洋、南太平洋部分洋壳；印度与澳大利亚在 PB2002 中是两个独立板块。",
+      "overview": [
+        "印度-澳大利亚板块是常见称谓，面积约 5890 万平方公里，包含印度板块、澳大利亚板块以及印度洋和南太平洋的部分洋壳。PB2002 模型将印度与澳大利亚分列。",
+        "板块北缘与欧亚板块碰撞形成喜马拉雅-青藏高原，东北缘与太平洋板块、菲律宾海板块和巽他板块相互作用，是全球构造最活跃的地区之一。"
+      ],
+      "features": [
+        "印度板块以约 40–50 mm/年的量级向欧亚板块汇聚，形成喜马拉雅山和青藏高原。",
+        "苏门答腊-爪哇海沟是印度-澳大利亚板块向巽他板块俯冲的产物，2004 年苏门答腊-安达曼地震即发生于此。",
+        "澳大利亚大陆内部有古老克拉通和宽广的沉积盆地，板块内部地震相对较少但并非完全刚性。",
+        "板块东缘与太平洋板块的边界从新几内亚延伸到新西兰附近，包含俯冲和走滑。"
+      ],
+      "boundaries": [
+        "北侧：与欧亚板块碰撞，形成喜马拉雅-青藏高原。",
+        "东北侧：与巽他板块俯冲，形成苏门答腊-爪哇海沟。",
+        "东侧：与太平洋板块、菲律宾海板块的复杂边界。",
+        "西南侧：与非洲、南极板块之间的洋中脊。"
+      ],
+      "motion": "整体向北到东北运动，约 6–7 cm/年量级；印度与澳大利亚的相对运动在模型中有差异。",
+      "sources": [
+        {
+          "label": "USGS · This Dynamic Earth — The Himalayas",
+          "url": "https://pubs.usgs.gov/gip/dynamic/himalaya.html"
+        },
+        {
+          "label": "USGS · Seismicity of Sumatra and vicinity",
+          "url": "https://pubs.usgs.gov/of/2010/1083/l/"
+        },
+        {
+          "label": "USGS · Professional Paper 50, Plate Tectonics",
+          "url": "https://pubs.usgs.gov/cp/50/report.pdf"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "south-american-plate": {
+      "lithosphere": "大陆型 / 混合型",
+      "crust": "以南美大陆的古老克拉通、安第斯造山带和亚马孙盆地为主，东西两侧包含大西洋和东太平洋洋壳。",
+      "overview": [
+        "南美板块面积约 4360 万平方公里，覆盖南美大陆及相邻的大西洋、东太平洋部分洋壳。",
+        "西侧纳斯卡板块沿秘鲁-智利海沟俯冲，形成安第斯山脉和南美西缘强震带；东侧以大西洋中脊与非洲板块分离，南侧与斯科舍板块、南极板块相接。"
+      ],
+      "features": [
+        "安第斯山脉是纳斯卡板块俯冲和南美板块缩短抬升的典型产物。",
+        "秘鲁-智利海沟和安第斯火山弧记录了俯冲相关的岩浆作用与大地震。",
+        "南美板块东侧的大西洋被动边缘包含宽阔的大陆架和沉积盆地。",
+        "南端与斯科舍板块、南极板块的边界是南美-南极构造连接的关键区域。"
+      ],
+      "boundaries": [
+        "西侧：纳斯卡板块俯冲，形成秘鲁-智利海沟和安第斯山。",
+        "东侧：大西洋中脊，与非洲板块分离。",
+        "南侧：与斯科舍板块、南极板块相接。",
+        "北侧：与加勒比板块、北美板块的复杂边界。"
+      ],
+      "motion": "整体向西运动，约 3 cm/年量级；西缘受纳斯卡板块俯冲影响显著。",
+      "sources": [
+        {
+          "label": "USGS · This Dynamic Earth — Understanding plate motions",
+          "url": "https://pubs.usgs.gov/gip/dynamic/understanding.html"
+        },
+        {
+          "label": "USGS · Professional Paper 50, Plate Tectonics",
+          "url": "https://pubs.usgs.gov/cp/50/report.pdf"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "nazca-plate": {
+      "lithosphere": "大洋型",
+      "crust": "以玄武质大洋地壳为主，是东太平洋海隆新生洋壳的重要组成。",
+      "overview": [
+        "纳斯卡板块面积约 1560 万平方公里，位于东太平洋，是太平洋板块与南美板块之间的小型大洋板块。",
+        "它东侧沿秘鲁-智利海沟俯冲到南美板块之下，形成安第斯山脉和南美西缘的深源地震带；西侧以东太平洋海隆与太平洋板块分离。"
+      ],
+      "features": [
+        "纳斯卡板块向东南/东偏北俯冲，俯冲速率快，是环太平洋地震带的重要组成部分。",
+        "安第斯山脉和秘鲁-智利海沟是纳斯卡-南美汇聚的直接地貌表现。",
+        "纳斯卡海岭、复活节海岭等洋底高地随板块俯冲，影响俯冲带几何和地震行为。",
+        "板块内部有大量转换断层和断裂带，记录了东太平洋海隆的扩张历史。"
+      ],
+      "boundaries": [
+        "西侧：东太平洋海隆，与太平洋板块分离。",
+        "东侧：秘鲁-智利海沟，向南美板块俯冲。",
+        "南侧：与南极板块之间的洋中脊。",
+        "北侧：与科科斯板块、加拉帕戈斯扩张中心相接。"
+      ],
+      "motion": "整体向东到东偏北运动，约 7–8 cm/年量级；俯冲速率在沿走向上有所变化。",
+      "sources": [
+        {
+          "label": "USGS · This Dynamic Earth — Understanding plate motions",
+          "url": "https://pubs.usgs.gov/gip/dynamic/understanding.html"
+        },
+        {
+          "label": "USGS · Professional Paper 50, Plate Tectonics",
+          "url": "https://pubs.usgs.gov/cp/50/report.pdf"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "philippine-sea-plate": {
+      "lithosphere": "大洋型",
+      "crust": "以大洋地壳为主，包含多个边缘海盆地、岛弧和海沟，构造边界非常复杂。",
+      "overview": [
+        "菲律宾海板块面积约 550 万平方公里，位于西太平洋，介于欧亚板块、太平洋板块和菲律宾群岛之间。",
+        "太平洋板块沿伊豆-小笠原、马里亚纳海沟俯冲到菲律宾海板块之下，形成马里亚纳岛弧和挑战者深渊；西侧则沿菲律宾海沟等边界与欧亚/菲律宾移动带相互作用。"
+      ],
+      "features": [
+        "马里亚纳海沟和挑战者深渊位于太平洋板块向菲律宾海板块俯冲的边界上。",
+        "伊豆-小笠原-马里亚纳岛弧系统是典型的洋-洋俯冲带，地震活动可深达 600 km 以上。",
+        "菲律宾海板块内部包含多个边缘海盆地和扩张中心，记录了弧后扩张。",
+        "菲律宾断层和菲律宾海沟共同调节西侧的斜向汇聚。"
+      ],
+      "boundaries": [
+        "东侧：伊豆-小笠原、马里亚纳海沟，太平洋板块俯冲。",
+        "西侧：菲律宾海沟、菲律宾断层带，与欧亚/菲律宾移动带相接。",
+        "南侧：与印度尼西亚东部、太平洋板块的复杂边界。",
+        "北侧：与欧亚板块的琉球海沟等相接。"
+      ],
+      "motion": "整体向西北运动，约 5 cm/年量级；边界以俯冲和走滑为主，局部旋转明显。",
+      "sources": [
+        {
+          "label": "USGS · Seismotectonics of the Philippine Sea",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000pv4c/executive"
+        },
+        {
+          "label": "USGS · This Dynamic Earth — Understanding plate motions",
+          "url": "https://pubs.usgs.gov/gip/dynamic/understanding.html"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "arabian-plate": {
+      "lithosphere": "大陆型",
+      "crust": "以阿拉伯地盾的前寒武纪结晶岩和沉积盖层为主，边缘包含红海、亚丁湾的新生洋壳。",
+      "overview": [
+        "阿拉伯板块面积约 500 万平方公里，覆盖阿拉伯半岛及周边。它正在从非洲板块分离，并向北与欧亚板块碰撞。",
+        "红海和亚丁湾是阿拉伯板块与非洲板块之间的新生扩张中心；北侧的扎格罗斯缝合带记录了阿拉伯板块与欧亚板块的碰撞。"
+      ],
+      "features": [
+        "红海和亚丁湾是大陆裂解到海底扩张的过渡带，阿法尔三角是三联点。",
+        "扎格罗斯山脉和波斯湾前陆盆地是阿拉伯-欧亚碰撞的结果。",
+        "死海转换断层是阿拉伯板块与西奈/非洲板块之间的著名陆上转换边界。",
+        "阿拉伯地盾的前寒武纪基底和广泛沉积盖层记录了长期地质演化。"
+      ],
+      "boundaries": [
+        "西南侧：红海扩张中心，与非洲/努比亚板块分离。",
+        "南侧：亚丁湾扩张中心，与索马里板块分离。",
+        "北侧：与欧亚板块碰撞，形成扎格罗斯山。",
+        "西侧：死海转换断层，与西奈/非洲板块走滑。"
+      ],
+      "motion": "整体向东北运动，约 4–5 cm/年量级；与欧亚板块的碰撞和红海扩张共同控制其运动。",
+      "sources": [
+        {
+          "label": "USGS · This Dynamic Earth — East Africa",
+          "url": "https://pubs.usgs.gov/gip/dynamic/East_Africa.html"
+        },
+        {
+          "label": "USGS · This Dynamic Earth — Understanding plate motions",
+          "url": "https://pubs.usgs.gov/gip/dynamic/understanding.html"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "caribbean-plate": {
+      "lithosphere": "大洋型 / 混合型",
+      "crust": "以加勒比海的大洋岩石圈为主体，边缘包含大陆碎片、岛弧和增生物质。",
+      "overview": [
+        "加勒比板块面积约 296 万平方公里，位于北美、南美、纳斯卡和科科斯板块之间。它的边界类型多样，是研究小板块相互作用的经典地区。",
+        "西侧和中美洲边缘有俯冲带，东侧为小安的列斯岛弧，北侧和南侧则是大型走滑边界。"
+      ],
+      "features": [
+        "中美洲海沟和科科斯板块俯冲形成中美洲火山弧。",
+        "小安的列斯岛弧是大西洋洋壳向西俯冲的产物。",
+        "北侧与北美板块之间以开曼走滑系统和古巴相关构造为主。",
+        "南侧与南美板块之间是宽泛的走滑-挤压边界。"
+      ],
+      "boundaries": [
+        "西侧：中美洲海沟，科科斯板块俯冲。",
+        "东侧：小安的列斯俯冲带。",
+        "北侧：开曼转换断层，与北美板块走滑。",
+        "南侧：与南美板块的走滑/挤压边界。"
+      ],
+      "motion": "相对北美和南美板块的运动以走滑和局部俯冲为主，量级约 1–2 cm/年；不同边界段差异较大。",
+      "sources": [
+        {
+          "label": "USGS · Caribbean Plate and Vicinity",
+          "url": "https://pubs.usgs.gov/of/2016/1192/ofr20161192.pdf"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "cocos-plate": {
+      "lithosphere": "大洋型",
+      "crust": "以玄武质大洋地壳为主，是东太平洋海隆新生洋壳的一部分。",
+      "overview": [
+        "科科斯板块面积约 293 万平方公里，位于东太平洋，介于太平洋板块、北美板块和加勒比板块之间。",
+        "它在中美洲海沟向东北俯冲到北美板块和加勒比板块之下，形成中美洲火山弧和强震带。"
+      ],
+      "features": [
+        "科科斯板块与北美板块在中美洲海沟的汇聚速率约 76 mm/年。",
+        "科科斯海岭等洋底高地随板块俯冲，影响中美洲的俯冲几何和地震行为。",
+        "中美洲火山弧的火山活动与科科斯板块俯冲密切相关。"
+      ],
+      "boundaries": [
+        "西侧：东太平洋海隆，与太平洋板块分离。",
+        "东北侧：中美洲海沟，向北美/加勒比板块俯冲。",
+        "南侧：与纳斯卡板块、加拉帕戈斯扩张中心相接。"
+      ],
+      "motion": "整体向东北运动，约 7–8 cm/年量级；沿中美洲海沟的汇聚速率约 76 mm/年。",
+      "sources": [
+        {
+          "label": "USGS · Cocos plate subduction, M7.3 Mexico",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000t1bu/executive"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "juan-de-fuca-plate": {
+      "lithosphere": "大洋型",
+      "crust": "以年轻的大洋地壳为主，是太平洋板块与北美板块之间残留的小洋板。",
+      "overview": [
+        "胡安·德富卡板块面积约 26 万平方公里，位于北美西岸外海，介于太平洋板块和北美板块之间。",
+        "它沿喀斯喀特俯冲带向北美板块之下俯冲，是喀斯喀特火山弧和大地震风险的重要来源。"
+      ],
+      "features": [
+        "喀斯喀特俯冲带历史上曾发生 M9 级大地震，是北美西部重要的地震灾害源。",
+        "胡安·德富卡海岭、戈尔达海岭和探险者海岭是板块内部的扩张中心。",
+        "门多西诺断裂带和布兰科断裂带调节其与太平洋板块的相对运动。"
+      ],
+      "boundaries": [
+        "西侧：胡安·德富卡海岭，与太平洋板块分离。",
+        "东侧：喀斯喀特俯冲带，向北美板块俯冲。",
+        "南侧：门多西诺断裂带，与太平洋板块相接。",
+        "北侧：与探险者板块、北美板块的复杂边界。"
+      ],
+      "motion": "整体向东北运动，向北美板块俯冲；相对速率约数厘米/年量级。",
+      "sources": [
+        {
+          "label": "USGS · Stress origins and earthquake potentials in Cascadia",
+          "url": "https://pubs.usgs.gov/publication/70015859"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "scotia-plate": {
+      "lithosphere": "大洋型",
+      "crust": "以小洋盆地和弧后洋壳为主，位于南美与南极板块之间。",
+      "overview": [
+        "斯科舍板块面积约 170 万平方公里，位于南美板块与南极板块之间，是德雷克海峡和南大洋构造的关键区域。",
+        "它东侧以斯科舍弧和南桑威奇俯冲带与南美板块相接，西侧与南极板块、南美板块之间以转换和扩张边界过渡。"
+      ],
+      "features": [
+        "南桑威奇俯冲带位于斯科舍板块东缘，南美板块以约 71 mm/年的速率向西俯冲。",
+        "斯科舍海和德雷克海峡的打开与南极-南美分离有关。",
+        "南桑威奇岛弧是南大洋重要的火山弧。"
+      ],
+      "boundaries": [
+        "东侧：南桑威奇俯冲带，南美板块俯冲。",
+        "北侧和南侧：与南美板块、南极板块的转换/扩张边界。",
+        "西侧：与南极板块的斯科舍弧后区域相接。"
+      ],
+      "motion": "整体运动量级约 1–2 cm/年；边界以俯冲、走滑和弧后扩张为主。",
+      "sources": [
+        {
+          "label": "USGS · South Sandwich Islands M8.1",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000f53e/executive"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "okhotsk-plate": {
+      "lithosphere": "大陆型 / 混合型",
+      "crust": "以东北亚大陆边缘和鄂霍次克海盆为主，包含大陆地壳和弧后洋壳。",
+      "overview": [
+        "鄂霍次克板块面积约 304 万平方公里，位于东北亚，常被视为北美板块或欧亚板块边缘的微板块。",
+        "它东侧以千岛-堪察加海沟与太平洋板块相接，南侧与日本、阿穆尔等微板块相邻，是西北太平洋地震带的一部分。"
+      ],
+      "features": [
+        "千岛-堪察加俯冲带是太平洋板块向鄂霍次克板块之下俯冲的边界。",
+        "2013 年鄂霍次克海 M8.3 深源地震发生在太平洋俯冲板片内部，显示该区深部构造复杂。",
+        "鄂霍次克海是西太平洋重要的边缘海盆地。"
+      ],
+      "boundaries": [
+        "东侧：千岛-堪察加海沟，太平洋板块俯冲。",
+        "南侧：与日本、阿穆尔等微板块相接。",
+        "北侧/西侧：与北美/欧亚板块的过渡边界。"
+      ],
+      "motion": "作为微板块，相对北美/欧亚板块的运动量级较小；具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · Sea of Okhotsk M8.3",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/usb000h4jh/executive"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "amur-plate": {
+      "lithosphere": "大陆型",
+      "crust": "以东亚大陆地壳为主，包含古老克拉通、造山带和沉积盆地。",
+      "overview": [
+        "阿穆尔板块面积约 530 万平方公里，位于东亚，常被视为欧亚板块内部的微板块。",
+        "它与鄂霍次克、华北、扬子等块体相邻，边界地震活动记录了东亚大陆内部的变形。"
+      ],
+      "features": [
+        "阿穆尔板块与鄂霍次克板块、华北块体的边界是东亚重要的地震带。",
+        "贝加尔裂谷位于阿穆尔板块西侧，是大陆内部伸展的典型区域。",
+        "该区构造受印度-欧亚碰撞的远程效应和太平洋俯冲共同影响。"
+      ],
+      "boundaries": [
+        "东侧/北侧：与鄂霍次克板块、北美/欧亚边缘相接。",
+        "西侧：贝加尔裂谷。",
+        "南侧：与华北、扬子等块体相邻。"
+      ],
+      "motion": "相对欧亚板块的运动量级较小，约数毫米/年；具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · Sea of Okhotsk M8.3",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/usb000h4jh/executive"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "sunda-plate": {
+      "lithosphere": "大陆型 / 混合型",
+      "crust": "以东南亚大陆边缘、岛弧和边缘海地壳为主，包含大陆碎片和大洋地壳。",
+      "overview": [
+        "巽他板块面积约 892 万平方公里，位于东南亚，覆盖苏门答腊、爪哇、婆罗洲及周围海域。",
+        "印度-澳大利亚板块沿苏门答腊-爪哇海沟向巽他板块之下俯冲，形成著名的巽他弧和强震带。"
+      ],
+      "features": [
+        "苏门答腊-爪哇海沟是印度-澳大利亚板块向巽他板块俯冲的边界。",
+        "2004 年苏门答腊-安达曼 M9 级地震及印度洋海啸发生在该俯冲带。",
+        "巽他弧火山链和弧后盆地记录了长期俯冲作用。"
+      ],
+      "boundaries": [
+        "西南侧：苏门答腊-爪哇海沟，印度-澳大利亚板块俯冲。",
+        "北侧：与欧亚板块、缅甸板块的复杂边界。",
+        "东侧：与菲律宾海、澳大利亚板块的过渡边界。"
+      ],
+      "motion": "整体相对欧亚板块向东南/南运动，量级约 1–2 cm/年；西南缘受俯冲强烈影响。",
+      "sources": [
+        {
+          "label": "USGS · Seismicity of Sumatra and vicinity",
+          "url": "https://pubs.usgs.gov/of/2010/1083/l/"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    },
+    "somalia-plate": {
+      "lithosphere": "大陆型",
+      "crust": "以东非大陆地壳为主，包含前寒武纪基底和裂谷相关火山岩。",
+      "overview": [
+        "索马里板块面积按 PB2002 轮廓估算约 1916 万平方公里，位于东非，是非洲板块东部正在裂离的块体。",
+        "它与努比亚板块沿东非大裂谷分离，北侧与阿拉伯板块之间以亚丁湾扩张中心相接。"
+      ],
+      "features": [
+        "东非大裂谷是索马里板块与努比亚板块之间的陆内裂谷。",
+        "阿法尔三角是阿拉伯、努比亚和索马里板块的三联点。",
+        "亚丁湾扩张中心记录了阿拉伯板块与索马里板块的分离。"
+      ],
+      "boundaries": [
+        "西侧：东非大裂谷，与努比亚板块分离。",
+        "北侧：亚丁湾扩张中心，与阿拉伯板块分离。",
+        "东侧/南侧：与印度洋、南极板块的洋中脊边界。"
+      ],
+      "motion": "整体向东北/东运动，与努比亚板块的分离量级约数毫米/年；具体欧拉极见数据行。",
+      "sources": [
+        {
+          "label": "USGS · This Dynamic Earth — East Africa",
+          "url": "https://pubs.usgs.gov/gip/dynamic/East_Africa.html"
+        },
+        {
+          "label": "Bird (2003), An updated digital model of plate boundaries",
+          "url": "https://doi.org/10.1029/2001GC000252"
+        },
+        {
+          "label": "DeMets et al. (2010), Geologically current plate motions",
+          "url": "https://doi.org/10.1111/j.1365-246X.2009.04491.x"
+        }
+      ]
+    }
+  }
+}

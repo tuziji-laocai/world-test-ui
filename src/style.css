@@ -1125,3 +1125,122 @@ body {
     text-align: left;
   }
 }
+
+/* ---------------------------------------------------------------- plate content */
+
+.plate-content {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--panel-border);
+}
+
+.plate-content-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.plate-content-head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.plate-content-lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+}
+
+.plate-content-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.plate-content-grid article {
+  padding: 11px 12px;
+  border: 1px solid rgba(148, 178, 208, 0.14);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.plate-content-overview {
+  grid-column: 1 / -1;
+}
+
+.plate-content-grid h4 {
+  margin: 0 0 7px;
+  color: #9fd2ff;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.plate-content-grid p {
+  margin: 0 0 8px;
+  color: #c7d6e4;
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.plate-content-grid p:last-child {
+  margin-bottom: 0;
+}
+
+.plate-content-grid ul {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.plate-content-grid li {
+  margin-bottom: 5px;
+  color: #c7d6e4;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.plate-content-grid li:last-child {
+  margin-bottom: 0;
+}
+
+.plate-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--panel-border);
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.plate-sources span {
+  color: var(--muted);
+}
+
+.plate-sources a {
+  color: #9fd2ff;
+  text-decoration: none;
+  border-bottom: 1px dotted rgba(159, 210, 255, 0.35);
+}
+
+.plate-sources a:hover {
+  color: #dff1ff;
+  border-bottom-color: rgba(223, 241, 255, 0.75);
+}
+
+@media (max-width: 760px) {
+  .plate-content-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .plate-content-overview {
+    grid-column: auto;
+  }
+}
