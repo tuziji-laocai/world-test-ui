@@ -1248,36 +1248,69 @@ body {
 /* ---------------------------------------------------------------- layer groups */
 
 .layer-group {
-  margin-bottom: 6px;
-  border: 1px solid rgba(148, 178, 208, 0.12);
-  border-radius: 10px;
-  overflow: hidden;
+  border-bottom: 1px solid rgba(148, 178, 208, 0.1);
+}
+
+.layer-group:first-child {
+  border-top: 1px solid rgba(148, 178, 208, 0.1);
 }
 
 .layer-group-head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 9px;
-  background: rgba(255, 255, 255, 0.025);
-  cursor: pointer;
+  gap: 6px;
+  padding: 8px 4px;
+  border-radius: 7px;
+  transition: background 0.15s ease;
 }
 
-.layer-group-head input {
-  width: 13px;
-  height: 13px;
+.layer-group-head:hover {
+  background: rgba(120, 180, 255, 0.06);
+}
+
+.layer-group-disclosure {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #8fb7d9;
+  font-size: 10px;
+  line-height: 18px;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.layer-group-disclosure[aria-expanded='true'] {
+  transform: rotate(90deg);
+}
+
+.layer-group-parent {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin: 0;
   accent-color: #5fb7ff;
 }
 
 .layer-group-title {
+  min-width: 0;
   flex: 1;
-  color: #cfe5ff;
-  font-size: 11px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #d7e9ff;
+  font: inherit;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
+  text-align: left;
+  cursor: pointer;
 }
 
 .layer-group-count {
+  flex: none;
   color: var(--muted);
   font-size: 9px;
   font-variant-numeric: tabular-nums;
@@ -1286,8 +1319,24 @@ body {
 .layer-group-children {
   display: flex;
   flex-direction: column;
-  gap: 0;
-  padding: 2px 4px 4px;
+  gap: 1px;
+  margin: 0 0 8px 20px;
+  padding: 2px 0 2px 9px;
+  border-left: 1px solid rgba(148, 178, 208, 0.16);
+}
+
+.layer-group-children .layer-item {
+  padding: 6px 7px;
+  border-radius: 6px;
+}
+
+.layer-group-children .layer-item:hover {
+  background: rgba(120, 180, 255, 0.08);
+}
+
+.layer-group-children .layer-dot {
+  width: 7px;
+  height: 7px;
 }
 
 .legend .swatch.quake-shallow {

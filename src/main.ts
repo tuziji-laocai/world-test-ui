@@ -49,88 +49,154 @@ function showFatal(
   refs.stage.append(box)
 }
 
+const LAYER_GROUP_ORDER = ['底图', '构造', '自然', '海洋', '人文', '其他']
+const LAYER_CHILD_ORDER = [
+  'terrain',
+  'graticule',
+  'knowledge.构造板块',
+  'plate-boundaries',
+  'faults',
+  'earthquakes',
+  'volcanoes',
+  'knowledge.地勘',
+  'seafloor-age',
+  'knowledge.海洋地理',
+  'knowledge.自然地理',
+  'knowledge.人文地理',
+]
+const openLayerGroups = new Set<string>(['底图'])
+let layerGroupsInitialized = false
+
 function renderLayerPanel(refs: LayoutRefs, app: MapBackend): void {
   const layers = app.listLayers()
   refs.layersCount.textContent = String(layers.length)
-  const order = ['底图', '构造', '自然', '海洋', '人文', '其他']
+  const panelScroll = refs.layersPanel.scrollTop
   const groups = new Map<string, typeof layers>()
   for (const layer of layers) {
     const group = layer.group ?? '其他'
     if (!groups.has(group)) groups.set(group, [])
     groups.get(group)!.push(layer)
   }
+  if (!layerGroupsInitialized) {
+    for (const [groupName, groupLayers] of groups) {
+      if (groupName !== '底图' && groupLayers.some((layer) => layer.visible)) {
+        openLayerGroups.add(groupName)
+      }
+    }
+    layerGroupsInitialized = true
+  }
+
   const groupOrder = [
-    ...order.filter((group) => groups.has(group)),
-    ...[...groups.keys()].filter((group) => !order.includes(group)),
+    ...LAYER_GROUP_ORDER.filter((group) => groups.has(group)),
+    ...[...groups.keys()].filter((group) => !LAYER_GROUP_ORDER.includes(group)),
   ]
 
   const sections = groupOrder.map((groupName) => {
-    const groupLayers = groups.get(groupName) ?? []
+    const groupLayers = [...(groups.get(groupName) ?? [])].sort((a, b) => {
+      const ai = LAYER_CHILD_ORDER.indexOf(a.id)
+      const bi = LAYER_CHILD_ORDER.indexOf(b.id)
+      return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi)
+    })
+    const open = openLayerGroups.has(groupName)
+    const visibleCount = groupLayers.filter((layer) => layer.visible).length
     const section = document.createElement('section')
     section.className = 'layer-group'
+    if (open) section.classList.add('is-open')
 
-    const head = document.createElement('label')
+    const head = document.createElement('div')
     head.className = 'layer-group-head'
+
+    const disclosure = document.createElement('button')
+    disclosure.type = 'button'
+    disclosure.className = 'layer-group-disclosure'
+    disclosure.setAttribute('aria-expanded', String(open))
+    disclosure.setAttribute('aria-label', `${open ? '收起' : '展开'}${groupName}`)
+    disclosure.textContent = '▸'
+    disclosure.addEventListener('click', () => {
+      if (open) openLayerGroups.delete(groupName)
+      else openLayerGroups.add(groupName)
+      renderLayerPanel(refs, app)
+    })
+
     const parentInput = document.createElement('input')
     parentInput.type = 'checkbox'
-    const visibleCount = groupLayers.filter((layer) => layer.visible).length
+    parentInput.className = 'layer-group-parent'
     parentInput.checked = visibleCount === groupLayers.length
     parentInput.indeterminate = visibleCount > 0 && visibleCount < groupLayers.length
+    parentInput.title = `开启 / 关闭「${groupName}」全部图层`
     parentInput.addEventListener('change', () => {
+      openLayerGroups.add(groupName)
       for (const layer of groupLayers) app.setLayerVisible(layer.id, parentInput.checked)
       renderLayerPanel(refs, app)
     })
-    const title = document.createElement('span')
+
+    const title = document.createElement('button')
+    title.type = 'button'
     title.className = 'layer-group-title'
     title.textContent = groupName
+    title.setAttribute('aria-expanded', String(open))
+    title.addEventListener('click', () => {
+      if (open) openLayerGroups.delete(groupName)
+      else openLayerGroups.add(groupName)
+      renderLayerPanel(refs, app)
+    })
+
     const groupCount = document.createElement('span')
     groupCount.className = 'layer-group-count'
     groupCount.textContent = `${visibleCount}/${groupLayers.length}`
-    head.append(parentInput, title, groupCount)
+    groupCount.title = `已开启 ${visibleCount} / 共 ${groupLayers.length} 层`
+
+    head.append(disclosure, parentInput, title, groupCount)
     section.append(head)
 
-    const children = document.createElement('div')
-    children.className = 'layer-group-children'
-    for (const layer of groupLayers) {
-      const item = document.createElement('label')
-      item.className = 'layer-item'
-      if (layer.source || layer.license || layer.updated) {
-        item.title = [layer.source, layer.license, layer.updated].filter(Boolean).join(' · ')
+    if (open) {
+      const children = document.createElement('div')
+      children.className = 'layer-group-children'
+      for (const layer of groupLayers) {
+        const item = document.createElement('label')
+        item.className = 'layer-item'
+        const tips = [layer.source, layer.license, layer.updated].filter(Boolean).join(' · ')
+        if (tips) item.title = tips
+        if (layer.id === 'knowledge.构造板块') {
+          item.title = [tips, '主要 10 个 · 小板块 41 个'].filter(Boolean).join(' · ')
+        }
+
+        const input = document.createElement('input')
+        input.type = 'checkbox'
+        input.checked = layer.visible
+        input.addEventListener('change', () => {
+          app.setLayerVisible(layer.id, input.checked)
+          renderLayerPanel(refs, app)
+        })
+        const dot = document.createElement('span')
+        dot.className = 'layer-dot'
+        dot.style.background = layer.color ?? '#9fb8cf'
+        const text = document.createElement('span')
+        text.className = 'layer-name'
+        text.textContent = layer.title
+        item.append(input, dot, text)
+
+        if (layer.loading) {
+          const count = document.createElement('span')
+          count.className = 'layer-count is-loading'
+          count.textContent = '加载中'
+          item.append(count)
+        } else if (layer.count !== undefined && layer.count > 1) {
+          const count = document.createElement('span')
+          count.className = 'layer-count'
+          count.textContent = String(layer.count)
+          count.title = `${layer.count} 个条目`
+          item.append(count)
+        }
+        children.append(item)
       }
-      const input = document.createElement('input')
-      input.type = 'checkbox'
-      input.checked = layer.visible
-      input.addEventListener('change', () => {
-        app.setLayerVisible(layer.id, input.checked)
-        renderLayerPanel(refs, app)
-      })
-      const dot = document.createElement('span')
-      dot.className = 'layer-dot'
-      dot.style.background = layer.color ?? '#9fb8cf'
-      const text = document.createElement('span')
-      text.className = 'layer-name'
-      text.textContent = layer.title
-      item.append(input, dot, text)
-      if (layer.count !== undefined) {
-        const count = document.createElement('span')
-        count.className = 'layer-count'
-        count.textContent = String(layer.count)
-        item.append(count)
-      }
-      if (layer.id === 'knowledge.构造板块') {
-        const legend = document.createElement('span')
-        legend.className = 'layer-sublegend'
-        legend.innerHTML =
-          '<i class="mini-dot major"></i>主要 10 <i class="mini-dot small"></i>小板块 41'
-        item.append(legend)
-      }
-      children.append(item)
+      section.append(children)
     }
-    section.append(children)
     return section
   })
 
   refs.layersList.replaceChildren(...sections)
+  refs.layersPanel.scrollTop = panelScroll
   syncLegend(refs, app)
 }
 
