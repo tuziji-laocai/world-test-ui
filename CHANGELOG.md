@@ -40,6 +40,7 @@
 - Faults and seafloor age: GEM major active faults (4,677 lines, >=50 km, slip-type colours) and EarthByte seafloor-age isochrons (1,316 lines, age-band colours); 3D LineSegments and 2D polylines, clickable details and dynamic legends. Hidden layers no longer intercept 3D picking.
 - Lazy layer loading: earthquake, volcano, fault, seafloor-age and terrain data/assets now load on first visibility via dynamic imports / TextureLoader; initial JS chunk dropped from ~2.9 MB to ~413 KB. Layer panel shows a loading badge, and pickables are rebuilt after async layers finish.
 - Layer tree cleanup: collapsible groups (default only 底图 open), disclosure arrow + separate parent tri-state checkbox, indented children with tree guide, logical child order, hidden single-item counts, preserved panel scroll and open state. Removed the plate sub-legend row; details remain in the tooltip and plate browser.
+- Ocean expansion: 20 simplified major surface currents with warm/cold colours, 2D arrowheads and 3D direction cones; ocean knowledge expanded from 1 to 7 entries (trenches, ridges, seamount chain, Great Barrier Reef, Sargasso Sea); lazy-loaded current data and ocean overlays.
 
 - PB2002 plate boundary layer with subduction zones highlighted, toggled from the footer.
 - Layer toggles are now generated from the registered layers, with a legend for boundaries.

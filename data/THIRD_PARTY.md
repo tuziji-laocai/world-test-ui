@@ -68,3 +68,12 @@ This notice must remain with any redistribution of the files.
 - **DOI**: <https://doi.org/10.5281/zenodo.6782543>
 - **Licence**: CC BY 4.0.
 - **Changes**: extracted 0–180 Ma isochrons, corrected lon/lat order, simplified polylines.
+
+
+## NOAA Ocean Service / PMEL surface currents
+
+- **Used in**: `data/currents.json`
+- **Source**: NOAA Ocean Service and NOAA PMEL public educational material on major surface currents.
+- **Licence**: U.S. Government work / public domain.
+- **Changes**: 20 major currents converted into simplified schematic polylines by TerraShell; not measured velocity fields.
+- **Disclaimer**: not for navigation; direction is schematic.

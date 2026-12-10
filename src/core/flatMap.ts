@@ -3,6 +3,7 @@ import { plateAt, plateCatalog } from '../plates/catalog'
 import { BOUNDARY_STYLES, boundaryFeature, boundaryFile } from '../plates/boundaries'
 import { earthquakeFeature, quakeColor, quakeRadius, volcanoFeature, loadQuakePoints, loadVolcanoPoints, QUAKE_COUNT, VOLCANO_COUNT } from '../layers/events'
 import { ageColor, ageFeature, faultColor, faultFeature, loadAgeLines, loadFaultLines, FAULT_COUNT, AGE_COUNT } from '../layers/lineData'
+import { CURRENT_COUNT, currentColor, currentFeature, loadCurrents } from '../layers/currents'
 import { featureForEntry } from '../knowledge/feature'
 import type { KnowledgeEntry, Position } from '../knowledge/types'
 import { moveTool, queryTool, selectTool } from '../tools/builtin'
@@ -30,7 +31,7 @@ interface FlatLayer {
   title: string
   visible: boolean
   color: string
-  kind: 'graticule' | 'plates' | 'knowledge' | 'terrain' | 'events' | 'lines'
+  kind: 'graticule' | 'plates' | 'knowledge' | 'terrain' | 'events' | 'lines' | 'currents'
   group?: string
   source?: string
   license?: string
@@ -289,7 +290,7 @@ export class FlatMapApp implements MapBackend {
 
     const ageLayer: FlatLayer = {
       id: 'seafloor-age',
-      title: '洋壳年龄（等时线）',
+      title: '洋壳年龄',
       visible: false,
       color: '#ff9a5c',
       kind: 'lines',
@@ -308,6 +309,28 @@ export class FlatMapApp implements MapBackend {
       }))
     }
     this.layers.set('seafloor-age', ageLayer)
+
+    const currentLayer: FlatLayer = {
+      id: 'currents',
+      title: '主要洋流',
+      visible: false,
+      color: '#ff8a5c',
+      kind: 'currents',
+      group: '海洋',
+      source: 'NOAA Ocean Service / PMEL major surface currents, simplified schematic',
+      license: 'NOAA public domain; paths simplified by TerraShell',
+      updated: '2026-12',
+      count: CURRENT_COUNT,
+    }
+    currentLayer.loader = async () => {
+      const lines = await loadCurrents()
+      currentLayer.lineData = lines.map((line, index) => ({
+        points: line.points,
+        color: currentColor(line.kind),
+        feature: currentFeature(line, index),
+      }))
+    }
+    this.layers.set('currents', currentLayer)
 
     this.host = {
       pick: (x, y) => this.pick(x, y),
@@ -699,6 +722,42 @@ export class FlatMapApp implements MapBackend {
     }
   }
 
+  private drawCurrentArrow(
+    ctx: CanvasRenderingContext2D,
+    points: ArrayLike<number>,
+    color: string,
+    scale: number,
+  ): void {
+    if (points.length < 4) return
+    const n = points.length
+    const lonA = normalizeLon(points[n - 4] - this.view.lon)
+    const latA = points[n - 3]
+    const lonB = normalizeLon(points[n - 2] - this.view.lon)
+    const latB = points[n - 1]
+    const xA = this.width / 2 + lonA * scale
+    const yA = this.height / 2 - (latA - this.view.lat) * scale
+    const xB = this.width / 2 + lonB * scale
+    const yB = this.height / 2 - (latB - this.view.lat) * scale
+    const angle = Math.atan2(yB - yA, xB - xA)
+    const size = 6
+    const worldWidth = 360 * scale
+    ctx.fillStyle = color
+    for (const offset of [-worldWidth, 0, worldWidth]) {
+      ctx.beginPath()
+      ctx.moveTo(xB + offset, yB)
+      ctx.lineTo(
+        xB + offset - size * Math.cos(angle - Math.PI / 6),
+        yB - size * Math.sin(angle - Math.PI / 6),
+      )
+      ctx.lineTo(
+        xB + offset - size * Math.cos(angle + Math.PI / 6),
+        yB - size * Math.sin(angle + Math.PI / 6),
+      )
+      ctx.closePath()
+      ctx.fill()
+    }
+  }
+
   private drawPlateRegions(ctx: CanvasRenderingContext2D, scale: number): void {
     const layer = this.layers.get('knowledge.构造板块')
     if (!layer?.visible) return
@@ -797,7 +856,7 @@ export class FlatMapApp implements MapBackend {
 
   private drawLineLayers(ctx: CanvasRenderingContext2D, scale: number): void {
     for (const layer of this.layers.values()) {
-      if (layer.kind !== 'lines' || !layer.visible || !layer.lineData) continue
+      if ((layer.kind !== 'lines' && layer.kind !== 'currents') || !layer.visible || !layer.lineData) continue
       ctx.globalAlpha = layer.id === 'faults' ? 0.7 : 0.62
       ctx.lineWidth = layer.id === 'faults' ? 1 : 1.2
       for (const line of layer.lineData) {
@@ -808,6 +867,7 @@ export class FlatMapApp implements MapBackend {
           (offset) => this.traceFlat(ctx, points, scale, false, offset),
           () => ctx.stroke(),
         )
+        if (layer.kind === 'currents') this.drawCurrentArrow(ctx, points, line.color, scale)
       }
       ctx.globalAlpha = 1
     }
@@ -1054,7 +1114,7 @@ export class FlatMapApp implements MapBackend {
     }
 
     for (const layer of this.layers.values()) {
-      if (layer.kind !== 'lines' || !layer.visible || !layer.lineData) continue
+      if ((layer.kind !== 'lines' && layer.kind !== 'currents') || !layer.visible || !layer.lineData) continue
       for (const line of layer.lineData) {
         const points = line.points
         let previousLon = points[0]

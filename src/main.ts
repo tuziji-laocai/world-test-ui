@@ -60,6 +60,7 @@ const LAYER_CHILD_ORDER = [
   'volcanoes',
   'knowledge.地勘',
   'seafloor-age',
+  'currents',
   'knowledge.海洋地理',
   'knowledge.自然地理',
   'knowledge.人文地理',
@@ -224,6 +225,10 @@ function syncLegend(refs: LayoutRefs, app: MapBackend): void {
     items.push({ label: '逆冲', className: 'fault-reverse' })
     items.push({ label: '正断', className: 'fault-normal' })
     items.push({ label: '走滑', className: 'fault-slip' })
+  }
+  if (visible('currents')) {
+    items.push({ label: '暖流', className: 'current-warm' })
+    items.push({ label: '寒流', className: 'current-cold' })
   }
   if (visible('seafloor-age')) {
     items.push({ label: '0–10 Ma', className: 'age-0' })

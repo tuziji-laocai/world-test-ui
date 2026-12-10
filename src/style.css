@@ -1411,3 +1411,11 @@ body {
   color: #ffd166;
   border-color: rgba(255, 209, 102, 0.35);
 }
+
+.legend .swatch.current-warm {
+  background: #ff8a5c;
+}
+
+.legend .swatch.current-cold {
+  background: #6fb8ff;
+}

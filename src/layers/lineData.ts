@@ -207,7 +207,7 @@ export function createFaultLayer(): LayerPlugin {
 export function createSeafloorAgeLayer(): LayerPlugin {
   return createLineLayer({
     id: 'seafloor-age',
-    title: '洋壳年龄（等时线）',
+    title: '洋壳年龄',
     group: '海洋',
     source: 'EarthByte present-day seafloor age isochrons (Seton et al., 2020; Zenodo 6782543)',
     license: 'CC BY 4.0',
