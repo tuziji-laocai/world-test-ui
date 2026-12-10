@@ -2,11 +2,11 @@ import * as THREE from 'three'
 import { lonLatToVec3, normalizeLon } from '../core/geo'
 import { plateCatalog, type PlateInfo } from '../plates/catalog'
 
-const MAJOR_FILL = 'rgba(183, 155, 255, 0.16)'
+const MAJOR_FILL = 'rgba(183, 155, 255, 0.10)'
 const MAJOR_LINE = 'rgba(183, 155, 255, 0.62)'
-const SMALL_FILL = 'rgba(127, 214, 193, 0.09)'
+const SMALL_FILL = 'rgba(127, 214, 193, 0.06)'
 const SMALL_LINE = 'rgba(127, 214, 193, 0.5)'
-const SELECTED_FILL = 'rgba(255, 224, 138, 0.38)'
+const SELECTED_FILL = 'rgba(255, 224, 138, 0.32)'
 const SELECTED_LINE = '#ffe08a'
 
 interface DrawOptions {
@@ -74,9 +74,11 @@ function paintPlates(
         ctx.closePath()
         ctx.fillStyle = fill
         ctx.fill()
-        ctx.strokeStyle = line
-        ctx.lineWidth = selected ? 2.6 : 1.1
-        ctx.stroke()
+        if (selected || options.onlySelected) {
+          ctx.strokeStyle = line
+          ctx.lineWidth = selected ? 2.6 : 1.1
+          ctx.stroke()
+        }
       }
     }
   }
@@ -84,13 +86,13 @@ function paintPlates(
 
 export function createPlateOverlayMesh(): THREE.Mesh {
   const canvas = document.createElement('canvas')
-  canvas.width = 2048
-  canvas.height = 1024
+  canvas.width = 4096
+  canvas.height = 2048
   paintPlates(canvas)
 
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
-  texture.anisotropy = 2
+  texture.anisotropy = 8
   const geometry = new THREE.SphereGeometry(1.002, 96, 64)
   const material = new THREE.MeshBasicMaterial({
     map: texture,
@@ -127,22 +129,25 @@ export function createPlateHighlightMesh(id: string): THREE.Mesh | null {
 
 function createLabelSprite(info: PlateInfo): THREE.Sprite {
   const canvas = document.createElement('canvas')
-  canvas.width = 512
-  canvas.height = 128
+  canvas.width = 1024
+  canvas.height = 256
   const ctx = canvas.getContext('2d')
   if (ctx) {
     ctx.clearRect(0, 0, canvas.width, canvas.height)
-    ctx.font = '600 64px "PingFang SC", "Noto Sans SC", system-ui, sans-serif'
+    ctx.font = '600 96px "PingFang SC", "Noto Sans SC", system-ui, sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.lineWidth = 10
     ctx.strokeStyle = 'rgba(4, 10, 18, 0.85)'
-    ctx.strokeText(info.name, 256, 66)
+    ctx.strokeText(info.name, 512, 132)
     ctx.fillStyle = info.meta.major ? '#e8dcff' : '#c9fff4'
-    ctx.fillText(info.name, 256, 66)
+    ctx.fillText(info.name, 512, 132)
   }
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = 8
+  texture.minFilter = THREE.LinearFilter
+  texture.generateMipmaps = false
   const material = new THREE.SpriteMaterial({
     map: texture,
     transparent: true,
@@ -152,14 +157,52 @@ function createLabelSprite(info: PlateInfo): THREE.Sprite {
   })
   const sprite = new THREE.Sprite(material)
   sprite.center.set(0.5, 0.5)
-  sprite.scale.set(0.3, 0.075, 1)
+  sprite.scale.set(0.32, 0.08, 1)
   sprite.renderOrder = 10
   return sprite
 }
 
+function createPlateOutlines(): THREE.LineSegments {
+  const positions: number[] = []
+  const colors: number[] = []
+  const major = new THREE.Color('#b79bff')
+  const small = new THREE.Color('#7fd6c1')
+  for (const info of plateCatalog) {
+    const color = info.meta.major ? major : small
+    for (const ring of info.polygon.rings) {
+      for (let i = 0; i < ring.length; i += 2) {
+        const next = (i + 2) % ring.length
+        const aLon = ring[i] * 0.1
+        const aLat = ring[i + 1] * 0.1
+        const bLon = ring[next] * 0.1
+        const bLat = ring[next + 1] * 0.1
+        if (Math.abs(bLon - aLon) > 180) continue
+        const a = lonLatToVec3({ lon: aLon, lat: aLat }, 1.0032)
+        const b = lonLatToVec3({ lon: bLon, lat: bLat }, 1.0032)
+        positions.push(a.x, a.y, a.z, b.x, b.y, b.z)
+        colors.push(color.r, color.g, color.b, color.r, color.g, color.b)
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+  const material = new THREE.LineBasicMaterial({
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.62,
+    depthWrite: false,
+  })
+  const lines = new THREE.LineSegments(geometry, material)
+  lines.renderOrder = 6
+  return lines
+}
+
 export function addPlateOverlay(group: THREE.Group): () => void {
   const mesh = createPlateOverlayMesh()
+  const outlines = createPlateOutlines()
   group.add(mesh)
+  group.add(outlines)
   const labels: THREE.Sprite[] = []
   for (const info of plateCatalog.filter((item) => item.meta.major)) {
     if (!info.entry.location) continue
@@ -172,8 +215,10 @@ export function addPlateOverlay(group: THREE.Group): () => void {
 
   return () => {
     group.remove(mesh)
+    group.remove(outlines)
     for (const label of labels) group.remove(label)
     disposePlateObject(mesh)
+    disposePlateObject(outlines)
     for (const label of labels) disposePlateObject(label)
   }
 }

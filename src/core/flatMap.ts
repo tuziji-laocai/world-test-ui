@@ -361,7 +361,7 @@ export class FlatMapApp implements MapBackend {
     const rect = this.container.getBoundingClientRect()
     this.width = Math.max(1, rect.width)
     this.height = Math.max(1, rect.height)
-    this.dpr = Math.min(2, window.devicePixelRatio || 1)
+    this.dpr = Math.min(3, window.devicePixelRatio || 1)
     this.canvas.width = Math.max(1, Math.round(this.width * this.dpr))
     this.canvas.height = Math.max(1, Math.round(this.height * this.dpr))
     this.baseScale = Math.min(this.width / 360, this.height / 180)

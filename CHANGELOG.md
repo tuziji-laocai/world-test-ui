@@ -32,6 +32,7 @@
 - Plate hierarchy: major/small marker styles, layer item counts, major/small legend, and a searchable/filterable plate browser.
 - Boundary types: classified PB2002 boundary steps into divergent/convergent/transform, coloured 3D/2D lines, legend, and clickable boundary detail cards with class/length/adjacent plates.
 - Plate metadata: type, approximate area, neighbours and Euler poles; structured detail rows, info-card "view plan"/"locate" actions, and richer small-plate summaries.
+- Rendering sharpness pass: plate fill texture 2048→4096 with anisotropy 8 and vector plate outlines, lighter fill opacity, 1024px label sprites without mipmaps, 3D pixel-ratio cap 2.5, 2D DPR cap 3, and a stronger coastline stroke.
 
 - PB2002 plate boundary layer with subduction zones highlighted, toggled from the footer.
 - Layer toggles are now generated from the registered layers, with a legend for boundaries.

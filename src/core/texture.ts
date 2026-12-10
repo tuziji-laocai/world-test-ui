@@ -30,8 +30,8 @@ export function createLandCanvas(index: LandIndex, options: LandTextureOptions =
   const y = (lat: number): number => ((90 - lat) / 180) * height
 
   ctx.fillStyle = options.land ?? 'rgba(205, 172, 112, 0.98)'
-  ctx.strokeStyle = options.coast ?? 'rgba(255, 233, 184, 0.28)'
-  ctx.lineWidth = Math.max(1, width / 4096)
+  ctx.strokeStyle = options.coast ?? 'rgba(255, 233, 184, 0.4)'
+  ctx.lineWidth = Math.max(1.5, width / 2048)
   ctx.lineJoin = 'round'
 
   for (const ring of index.rings) {
