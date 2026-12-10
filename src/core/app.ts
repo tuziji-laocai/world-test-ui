@@ -94,7 +94,7 @@ export class GlobeApp implements MapBackend {
   private readonly tools = new Map<string, ToolPlugin>()
   private readonly layers = new Map<
     string,
-    { plugin: LayerPlugin; instance: LayerInstance; visible: boolean }
+    { plugin: LayerPlugin; instance: LayerInstance; visible: boolean; loading: boolean }
   >()
   private pickables: THREE.Object3D[] = []
   private readonly viewpoints = new Map<string, ViewpointPack>()
@@ -269,7 +269,7 @@ export class GlobeApp implements MapBackend {
     const visible = layer.defaultVisible !== false
     instance.object.visible = visible
     this.globeGroup.add(instance.object)
-    this.layers.set(layer.id, { plugin: layer, instance, visible })
+    this.layers.set(layer.id, { plugin: layer, instance, visible, loading: false })
     this.rebuildPickables()
   }
 
@@ -281,8 +281,8 @@ export class GlobeApp implements MapBackend {
     }
   }
 
-  listLayers(): Array<{ id: string; title: string; visible: boolean; color?: string; count?: number; group?: string; source?: string; license?: string; updated?: string }> {
-    return [...this.layers.values()].map(({ plugin, visible }) => ({
+  listLayers(): Array<{ id: string; title: string; visible: boolean; color?: string; count?: number; group?: string; source?: string; license?: string; updated?: string; loading?: boolean }> {
+    return [...this.layers.values()].map(({ plugin, visible, loading }) => ({
       id: plugin.id,
       title: plugin.title,
       visible,
@@ -292,6 +292,7 @@ export class GlobeApp implements MapBackend {
       source: plugin.source,
       license: plugin.license,
       updated: plugin.updated,
+      loading,
     }))
   }
 
@@ -300,7 +301,19 @@ export class GlobeApp implements MapBackend {
     if (!layer) return
     layer.visible = visible
     layer.instance.object.visible = visible
+    const result = layer.instance.setVisible?.(visible)
     this.rebuildPickables()
+    if (result && typeof (result as Promise<void>).then === 'function') {
+      layer.loading = true
+      this.events.emit('layers:change', { id, loading: true })
+      void (result as Promise<void>)
+        .catch((error) => console.error(`[layer] ${id} failed to load`, error))
+        .finally(() => {
+          layer.loading = false
+          this.rebuildPickables()
+          this.events.emit('layers:change', { id, loading: false })
+        })
+    }
   }
 
   registerViewpoint(pack: ViewpointPack): void {

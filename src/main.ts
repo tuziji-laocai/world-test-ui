@@ -517,6 +517,7 @@ async function boot(): Promise<void> {
           : '洋壳'
     refs.coordReadout.textContent = `${formatLonLat(point)} · ${label}`
   })
+  app.events.on('layers:change', () => renderLayerPanel(refs, app))
   app.events.on('viewpoint:change', () => syncViewpoint(refs, app))
   app.events.on('data:change', () => syncNotice(refs, app))
 

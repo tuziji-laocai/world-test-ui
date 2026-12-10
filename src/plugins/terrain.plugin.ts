@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { definePlugin } from '../core/plugin'
-import type { LayerPlugin } from '../core/types'
+import type { LayerInstance, LayerPlugin } from '../core/types'
 
 const TERRAIN_URL = new URL('../../data/terrain.jpg', import.meta.url).href
 
@@ -32,8 +32,8 @@ const FRAGMENT = `
 `
 
 /**
- * ETOPO1 relief as a transparent, sun-aware overlay. The texture is a
- * downsampled 0.25° grid rendered to 2048×1024 by scripts in data/sources.md.
+ * ETOPO1 relief as a transparent, sun-aware overlay. Both the texture and the
+ * mesh are created on first visibility so the 382 KB asset does not load at boot.
  */
 export default definePlugin({
   id: 'layer.terrain',
@@ -51,49 +51,68 @@ export default definePlugin({
       updated: '2026-12',
       defaultVisible: false,
       color: '#4f8f9e',
+      count: 1,
       create() {
         const group = new THREE.Group()
+        let texture: THREE.Texture | null = null
+        let geometry: THREE.SphereGeometry | null = null
+        let material: THREE.ShaderMaterial | null = null
         let mesh: THREE.Mesh | null = null
-        const texture = new THREE.TextureLoader().load(
-          TERRAIN_URL,
-          () => {
-            if (mesh) mesh.visible = true
-          },
-          undefined,
-          () => {
-            console.warn('[terrain] failed to load', TERRAIN_URL)
-          },
-        )
-        texture.colorSpace = THREE.SRGBColorSpace
-        texture.anisotropy = 4
+        let loading: Promise<void> | null = null
+        let instance: LayerInstance
 
-        const material = new THREE.ShaderMaterial({
-          uniforms: {
-            uMap: { value: texture },
-            uSunDirection: { value: sunDirection },
-            uOpacity: { value: 0.62 },
-          },
-          vertexShader: VERTEX,
-          fragmentShader: FRAGMENT,
-          transparent: true,
-          depthWrite: false,
-          side: THREE.FrontSide,
-        })
-        const geometry = new THREE.SphereGeometry(1.001, 96, 64)
-        mesh = new THREE.Mesh(geometry, material)
-        mesh.visible = false
-        mesh.renderOrder = 4
-        group.add(mesh)
+        const load = (): Promise<void> => {
+          if (mesh) return Promise.resolve()
+          if (loading) return loading
+          loading = new Promise<void>((resolve, reject) => {
+            const loader = new THREE.TextureLoader()
+            loader.load(
+              TERRAIN_URL,
+              (loadedTexture) => {
+                texture = loadedTexture
+                texture.colorSpace = THREE.SRGBColorSpace
+                texture.anisotropy = 4
+                material = new THREE.ShaderMaterial({
+                  uniforms: {
+                    uMap: { value: texture },
+                    uSunDirection: { value: sunDirection },
+                    uOpacity: { value: 0.62 },
+                  },
+                  vertexShader: VERTEX,
+                  fragmentShader: FRAGMENT,
+                  transparent: true,
+                  depthWrite: false,
+                  side: THREE.FrontSide,
+                })
+                geometry = new THREE.SphereGeometry(1.001, 96, 64)
+                mesh = new THREE.Mesh(geometry, material)
+                mesh.renderOrder = 4
+                group.add(mesh)
+                resolve()
+              },
+              undefined,
+              () => reject(new Error('Terrain texture failed to load')),
+            )
+          }).finally(() => {
+            loading = null
+          })
+          return loading
+        }
 
-        return {
+        instance = {
           object: group,
+          setVisible(visible) {
+            if (visible) return load()
+            return undefined
+          },
           dispose() {
-            group.remove(mesh)
-            geometry.dispose()
-            texture.dispose()
-            material.dispose()
+            if (mesh) group.remove(mesh)
+            geometry?.dispose()
+            material?.dispose()
+            texture?.dispose()
           },
         }
+        return instance
       },
     }
     app.registerLayer(layer)

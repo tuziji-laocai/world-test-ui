@@ -7,6 +7,7 @@ export interface GlobeEvents {
   'selection:change': { point: LonLat | null }
   'details:change': { details: DetailsModel | null }
   'data:change': { reason: string }
+  'layers:change': { id: string; loading: boolean }
   'status': { text: string }
   'hover': { point: LonLat | null; feature?: MapFeature }
 }

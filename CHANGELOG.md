@@ -38,6 +38,7 @@
 - Terrain/bathymetry: NOAA ETOPO1 0.25° downsampled relief texture, sun-aware shader overlay in 3D and translucent base in 2D.
 - Earthquakes and volcanoes: USGS M6+ 1970–2026 (7,962 points) and Smithsonian GVP Holocene (1,209) point layers with clickable details, depth/magnitude colours and dynamic legend.
 - Faults and seafloor age: GEM major active faults (4,677 lines, >=50 km, slip-type colours) and EarthByte seafloor-age isochrons (1,316 lines, age-band colours); 3D LineSegments and 2D polylines, clickable details and dynamic legends. Hidden layers no longer intercept 3D picking.
+- Lazy layer loading: earthquake, volcano, fault, seafloor-age and terrain data/assets now load on first visibility via dynamic imports / TextureLoader; initial JS chunk dropped from ~2.9 MB to ~413 KB. Layer panel shows a loading badge, and pickables are rebuilt after async layers finish.
 
 - PB2002 plate boundary layer with subduction zones highlighted, toggled from the footer.
 - Layer toggles are now generated from the registered layers, with a legend for boundaries.

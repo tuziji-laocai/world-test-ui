@@ -13,6 +13,7 @@ export interface LayerSummary {
   source?: string
   license?: string
   updated?: string
+  loading?: boolean
 }
 
 /**

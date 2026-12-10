@@ -1,5 +1,5 @@
 import { definePlugin } from '../core/plugin'
-import { faultLayer } from '../layers/lineData'
+import { createFaultLayer } from '../layers/lineData'
 
 export default definePlugin({
   id: 'layer.faults',
@@ -7,6 +7,6 @@ export default definePlugin({
   apiVersion: 1,
   order: 52,
   setup({ app }) {
-    app.registerLayer(faultLayer)
+    app.registerLayer(createFaultLayer())
   },
 })

@@ -76,6 +76,8 @@ src/plugins/*.plugin.ts
 - **图层树**：每层带 `group`（底图/构造/自然/海洋/人文）、`source`、`license`、`updated`；UI 按组渲染，组标题支持三态开关，图例按可见图层动态生成。
 - **新专题**：`terrain` 为 ETOPO1 半透明球面（自定义 shader 跟随太阳方向）；`earthquakes` 与 `volcanoes` 为 `THREE.Points`，拾取时用点索引映射到 `MapFeature`；`faults`、`seafloor-age` 为 `THREE.LineSegments`，按线段索引映射到 feature；2D 用同一份数据绘制圆点/折线。
 - **可见性拾取**：`GlobeApp` 在图层可见性变化时重建 `pickables`，隐藏图层的标记/线段不再拦截点击。
+- **懒加载**：`LayerInstance.setVisible()` 可返回 Promise；图层首次可见时动态 import 数据、构建几何，宿主在 Promise 完成后重建 `pickables`。2D `FlatMap` 用同名的 loader 在首次可见时加载。地形纹理、地震、火山、断层、洋壳年龄都不进入初始 bundle。
+- **后续大数据**：整包 JSON 只适合当前规模；更大数据应按 bbox/zoom 分块（PMTiles/COG/瓦片），用 Worker 解析并缓存到 IndexedDB。
 - **跨日期变更线**：线数据先归一化经度；3D 跳过跨界线段，2D 用连续展开 + 三份副本。
 - **数据**：`data/plate-polygons.json` 保存 51 个板块轮廓；`data/plate-meta.json` 提供类型、面积、相邻板块与欧拉极；`data/plate-content.json` 提供 51 个板块（10 主要 + 41 小）的文献摘要；`data/knowledge/plates*.json` 提供代表点与简介。若某板块没有文献条目，modal 会回退到结构化摘要。
 - **边界**：`data/plate-boundaries.json` 的 241 段带 `type`（divergent/convergent/transform）、`class`、`lengthKm`、`plateA/B`；3D/2D 按类型着色，点击弹出边界详情。

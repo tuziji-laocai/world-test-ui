@@ -70,6 +70,8 @@ export interface LayerInstance {
   object: THREE.Object3D
   /** Objects the host should raycast for clickable features. */
   pickables?: THREE.Object3D[]
+  /** Called when visibility changes; async layers can load data here. */
+  setVisible?(visible: boolean): void | Promise<void>
   dispose?(): void
 }
 

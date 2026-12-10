@@ -1,8 +1,6 @@
 import * as THREE from 'three'
-import quakeJson from '../../data/earthquakes.json'
-import volcanoJson from '../../data/volcanoes.json'
 import { lonLatToVec3 } from '../core/geo'
-import type { LayerPlugin, MapFeature } from '../core/types'
+import type { LayerInstance, LayerPlugin, MapFeature } from '../core/types'
 
 export interface QuakePoint {
   lon: number
@@ -26,15 +24,18 @@ export interface VolcanoPoint {
   summary: string
 }
 
-interface QuakeFile {
-  points: QuakePoint[]
-}
-interface VolcanoFile {
-  points: VolcanoPoint[]
+export const QUAKE_COUNT = 7962
+export const VOLCANO_COUNT = 1209
+
+export async function loadQuakePoints(): Promise<QuakePoint[]> {
+  const mod = await import('../../data/earthquakes.json')
+  return (mod.default as unknown as { points: QuakePoint[] }).points
 }
 
-export const quakePoints = (quakeJson as unknown as QuakeFile).points
-export const volcanoPoints = (volcanoJson as unknown as VolcanoFile).points
+export async function loadVolcanoPoints(): Promise<VolcanoPoint[]> {
+  const mod = await import('../../data/volcanoes.json')
+  return (mod.default as unknown as { points: VolcanoPoint[] }).points
+}
 
 export function quakeColor(depth: number): string {
   if (depth <= 70) return '#ff9a6c'
@@ -88,6 +89,12 @@ export function volcanoFeature(point: VolcanoPoint, index: number): MapFeature {
   }
 }
 
+interface EventDatum {
+  point: { lon: number; lat: number }
+  feature: MapFeature
+  color: string
+}
+
 interface EventLayerOptions {
   id: string
   title: string
@@ -97,9 +104,8 @@ interface EventLayerOptions {
   updated: string
   color: string
   size: number
-  points: Array<{ lon: number; lat: number }>
-  featureFor: (index: number) => MapFeature
-  colorFor: (index: number) => string
+  count: number
+  load: () => Promise<EventDatum[]>
 }
 
 export function createEventLayer(options: EventLayerOptions): LayerPlugin {
@@ -111,74 +117,118 @@ export function createEventLayer(options: EventLayerOptions): LayerPlugin {
     license: options.license,
     updated: options.updated,
     color: options.color,
-    count: options.points.length,
+    count: options.count,
     defaultVisible: false,
     create() {
-      const positions = new Float32Array(options.points.length * 3)
-      const colors = new Float32Array(options.points.length * 3)
-      const features: MapFeature[] = []
-      const color = new THREE.Color()
-      options.points.forEach((point, index) => {
-        const v = lonLatToVec3(point, 1.01)
-        positions[index * 3] = v.x
-        positions[index * 3 + 1] = v.y
-        positions[index * 3 + 2] = v.z
-        color.set(options.colorFor(index))
-        colors[index * 3] = color.r
-        colors[index * 3 + 1] = color.g
-        colors[index * 3 + 2] = color.b
-        features.push(options.featureFor(index))
-      })
-      const geometry = new THREE.BufferGeometry()
-      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
-      geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3))
-      const material = new THREE.PointsMaterial({
-        size: options.size,
-        vertexColors: true,
-        transparent: true,
-        opacity: 0.72,
-        depthWrite: false,
-        sizeAttenuation: true,
-      })
-      const points = new THREE.Points(geometry, material)
-      points.renderOrder = 9
-      points.userData.features = features
-      return {
-        object: points,
-        pickables: [points],
+      const group = new THREE.Group()
+      let loaded = false
+      let loading: Promise<void> | null = null
+      let pickable: THREE.Points | null = null
+      let geometry: THREE.BufferGeometry | null = null
+      let material: THREE.PointsMaterial | null = null
+      let instance: LayerInstance
+
+      const load = async (): Promise<void> => {
+        if (loaded) return
+        if (loading) return loading
+        loading = (async () => {
+          const data = await options.load()
+          const positions = new Float32Array(data.length * 3)
+          const colors = new Float32Array(data.length * 3)
+          const features: MapFeature[] = []
+          const color = new THREE.Color()
+          data.forEach((datum, index) => {
+            const v = lonLatToVec3(datum.point, 1.01)
+            positions[index * 3] = v.x
+            positions[index * 3 + 1] = v.y
+            positions[index * 3 + 2] = v.z
+            color.set(datum.color)
+            colors[index * 3] = color.r
+            colors[index * 3 + 1] = color.g
+            colors[index * 3 + 2] = color.b
+            features.push(datum.feature)
+          })
+          geometry = new THREE.BufferGeometry()
+          geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+          geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3))
+          material = new THREE.PointsMaterial({
+            size: options.size,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.72,
+            depthWrite: false,
+            sizeAttenuation: true,
+          })
+          pickable = new THREE.Points(geometry, material)
+          pickable.renderOrder = 9
+          pickable.userData.features = features
+          group.add(pickable)
+          instance.pickables = [pickable]
+          loaded = true
+        })().finally(() => {
+          loading = null
+        })
+        return loading
+      }
+
+      instance = {
+        object: group,
+        pickables: [],
+        setVisible(visible) {
+          if (visible) return load()
+          return undefined
+        },
         dispose() {
-          geometry.dispose()
-          material.dispose()
+          if (pickable) group.remove(pickable)
+          geometry?.dispose()
+          material?.dispose()
         },
       }
+      return instance
     },
   }
 }
 
-export const earthquakeLayer = createEventLayer({
-  id: 'earthquakes',
-  title: '地震',
-  group: '构造',
-  source: 'USGS Earthquake Catalog, M6.0+ 1970–2026',
-  license: 'USGS public domain',
-  updated: '2026-12',
-  color: '#ffb06b',
-  size: 0.0085,
-  points: quakePoints,
-  featureFor: (index) => earthquakeFeature(quakePoints[index], index),
-  colorFor: (index) => quakeColor(quakePoints[index].depth),
-})
+export function createEarthquakeLayer(): LayerPlugin {
+  return createEventLayer({
+    id: 'earthquakes',
+    title: '地震',
+    group: '构造',
+    source: 'USGS Earthquake Catalog, M6.0+ 1970–2026',
+    license: 'USGS public domain',
+    updated: '2026-12',
+    color: '#ffb06b',
+    size: 0.0085,
+    count: QUAKE_COUNT,
+    load: async () => {
+      const points = await loadQuakePoints()
+      return points.map((point, index) => ({
+        point,
+        feature: earthquakeFeature(point, index),
+        color: quakeColor(point.depth),
+      }))
+    },
+  })
+}
 
-export const volcanoLayer = createEventLayer({
-  id: 'volcanoes',
-  title: '火山',
-  group: '构造',
-  source: 'Smithsonian Global Volcanism Program, Holocene volcanoes',
-  license: 'Smithsonian GVP terms / citation',
-  updated: '2026-12',
-  color: '#ff4d4d',
-  size: 0.012,
-  points: volcanoPoints,
-  featureFor: (index) => volcanoFeature(volcanoPoints[index], index),
-  colorFor: () => '#ff4d4d',
-})
+export function createVolcanoLayer(): LayerPlugin {
+  return createEventLayer({
+    id: 'volcanoes',
+    title: '火山',
+    group: '构造',
+    source: 'Smithsonian Global Volcanism Program, Holocene volcanoes',
+    license: 'Smithsonian GVP terms / citation',
+    updated: '2026-12',
+    color: '#ff4d4d',
+    size: 0.012,
+    count: VOLCANO_COUNT,
+    load: async () => {
+      const points = await loadVolcanoPoints()
+      return points.map((point, index) => ({
+        point,
+        feature: volcanoFeature(point, index),
+        color: '#ff4d4d',
+      }))
+    },
+  })
+}

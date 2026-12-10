@@ -1,8 +1,8 @@
 import { knowledgePacks } from '../knowledge/packs'
 import { plateAt, plateCatalog } from '../plates/catalog'
 import { BOUNDARY_STYLES, boundaryFeature, boundaryFile } from '../plates/boundaries'
-import { earthquakeFeature, quakeColor, quakePoints, quakeRadius, volcanoFeature, volcanoPoints } from '../layers/events'
-import { ageColor, ageFeature, ageLines, faultColor, faultFeature, faultLines } from '../layers/lineData'
+import { earthquakeFeature, quakeColor, quakeRadius, volcanoFeature, loadQuakePoints, loadVolcanoPoints, QUAKE_COUNT, VOLCANO_COUNT } from '../layers/events'
+import { ageColor, ageFeature, faultColor, faultFeature, loadAgeLines, loadFaultLines, FAULT_COUNT, AGE_COUNT } from '../layers/lineData'
 import { featureForEntry } from '../knowledge/feature'
 import type { KnowledgeEntry, Position } from '../knowledge/types'
 import { moveTool, queryTool, selectTool } from '../tools/builtin'
@@ -42,6 +42,9 @@ interface FlatLayer {
   eventColor?: (index: number) => string
   eventRadius?: (index: number) => number
   lineData?: Array<{ points: number[]; color: string; feature: MapFeature }>
+  loader?: () => Promise<void>
+  loaded?: boolean
+  loading?: boolean
 }
 
 const OCEAN = '#07141f'
@@ -161,7 +164,7 @@ export class FlatMapApp implements MapBackend {
     if (!shadeContext) throw new Error('2D shading canvas is unavailable')
     this.shadeContext = shadeContext
 
-    this.layers.set('terrain', {
+    const terrainLayer: FlatLayer = {
       id: 'terrain',
       title: '地形 / 海深',
       visible: false,
@@ -172,14 +175,9 @@ export class FlatMapApp implements MapBackend {
       license: 'NOAA / U.S. Government public domain',
       updated: '2026-12',
       count: 1,
-    })
-    const terrainImage = new Image()
-    terrainImage.decoding = 'async'
-    terrainImage.src = new URL('../../data/terrain.jpg', import.meta.url).href
-    terrainImage.onload = () => {
-      this.terrainImage = terrainImage
-      this.scheduleDraw()
     }
+    terrainLayer.loader = () => this.loadTerrainImage()
+    this.layers.set('terrain', terrainLayer)
     this.layers.set('graticule', {
       id: 'graticule',
       title: '经纬网',
@@ -225,7 +223,7 @@ export class FlatMapApp implements MapBackend {
       })
     }
 
-    this.layers.set('earthquakes', {
+    const quakeLayer: FlatLayer = {
       id: 'earthquakes',
       title: '地震',
       visible: false,
@@ -235,13 +233,18 @@ export class FlatMapApp implements MapBackend {
       source: 'USGS Earthquake Catalog, M6.0+ 1970–2026',
       license: 'USGS public domain',
       updated: '2026-12',
-      count: quakePoints.length,
-      events: quakePoints,
-      eventFeature: (index) => earthquakeFeature(quakePoints[index], index),
-      eventColor: (index) => quakeColor(quakePoints[index].depth),
-      eventRadius: (index) => quakeRadius(quakePoints[index].mag),
-    })
-    this.layers.set('volcanoes', {
+      count: QUAKE_COUNT,
+    }
+    quakeLayer.loader = async () => {
+      const points = await loadQuakePoints()
+      quakeLayer.events = points
+      quakeLayer.eventFeature = (index) => earthquakeFeature(points[index], index)
+      quakeLayer.eventColor = (index) => quakeColor(points[index].depth)
+      quakeLayer.eventRadius = (index) => quakeRadius(points[index].mag)
+    }
+    this.layers.set('earthquakes', quakeLayer)
+
+    const volcanoLayer: FlatLayer = {
       id: 'volcanoes',
       title: '火山',
       visible: false,
@@ -251,14 +254,18 @@ export class FlatMapApp implements MapBackend {
       source: 'Smithsonian Global Volcanism Program, Holocene volcanoes',
       license: 'Smithsonian GVP terms / citation',
       updated: '2026-12',
-      count: volcanoPoints.length,
-      events: volcanoPoints,
-      eventFeature: (index) => volcanoFeature(volcanoPoints[index], index),
-      eventColor: () => '#ff6b5c',
-      eventRadius: () => 4.5,
-    })
+      count: VOLCANO_COUNT,
+    }
+    volcanoLayer.loader = async () => {
+      const points = await loadVolcanoPoints()
+      volcanoLayer.events = points
+      volcanoLayer.eventFeature = (index) => volcanoFeature(points[index], index)
+      volcanoLayer.eventColor = () => '#ff4d4d'
+      volcanoLayer.eventRadius = () => 4.5
+    }
+    this.layers.set('volcanoes', volcanoLayer)
 
-    this.layers.set('faults', {
+    const faultLayer: FlatLayer = {
       id: 'faults',
       title: '活动断层（主要）',
       visible: false,
@@ -268,14 +275,19 @@ export class FlatMapApp implements MapBackend {
       source: 'GEM Global Active Faults (harmonized), >=50 km, 2026 snapshot',
       license: 'CC BY-SA 4.0',
       updated: '2026-12',
-      count: faultLines.length,
-      lineData: faultLines.map((line, index) => ({
+      count: FAULT_COUNT,
+    }
+    faultLayer.loader = async () => {
+      const lines = await loadFaultLines()
+      faultLayer.lineData = lines.map((line, index) => ({
         points: line.points,
         color: faultColor(line.slip),
         feature: faultFeature(line, index),
-      })),
-    })
-    this.layers.set('seafloor-age', {
+      }))
+    }
+    this.layers.set('faults', faultLayer)
+
+    const ageLayer: FlatLayer = {
       id: 'seafloor-age',
       title: '洋壳年龄（等时线）',
       visible: false,
@@ -285,13 +297,17 @@ export class FlatMapApp implements MapBackend {
       source: 'EarthByte present-day seafloor age isochrons (Seton et al., 2020; Zenodo 6782543)',
       license: 'CC BY 4.0',
       updated: '2026-12',
-      count: ageLines.length,
-      lineData: ageLines.map((line, index) => ({
+      count: AGE_COUNT,
+    }
+    ageLayer.loader = async () => {
+      const lines = await loadAgeLines()
+      ageLayer.lineData = lines.map((line, index) => ({
         points: line.points,
         color: ageColor(line.age),
         feature: ageFeature(line, index),
-      })),
-    })
+      }))
+    }
+    this.layers.set('seafloor-age', ageLayer)
 
     this.host = {
       pick: (x, y) => this.pick(x, y),
@@ -355,6 +371,7 @@ export class FlatMapApp implements MapBackend {
       visible: layer.visible,
       color: layer.color,
       count: layer.count,
+      loading: layer.loading,
       group: layer.group,
       source: layer.source,
       license: layer.license,
@@ -366,7 +383,25 @@ export class FlatMapApp implements MapBackend {
     const layer = this.layers.get(id)
     if (!layer) return
     layer.visible = visible
+    if (visible && layer.loader && !layer.loaded && !layer.loading) {
+      void this.loadFlatLayer(layer)
+    }
     this.scheduleDraw()
+  }
+
+  private async loadFlatLayer(layer: FlatLayer): Promise<void> {
+    layer.loading = true
+    this.events.emit('layers:change', { id: layer.id, loading: true })
+    try {
+      await layer.loader?.()
+      layer.loaded = true
+    } catch (error) {
+      console.error(`[layer] ${layer.id} failed to load`, error)
+    } finally {
+      layer.loading = false
+      this.events.emit('layers:change', { id: layer.id, loading: false })
+      this.scheduleDraw()
+    }
   }
 
   setSelection(point: LonLat | null): void {
@@ -604,6 +639,20 @@ export class FlatMapApp implements MapBackend {
         },
       )
     }
+  }
+
+  private loadTerrainImage(): Promise<void> {
+    if (this.terrainImage) return Promise.resolve()
+    return new Promise((resolve, reject) => {
+      const image = new Image()
+      image.decoding = 'async'
+      image.onload = () => {
+        this.terrainImage = image
+        resolve()
+      }
+      image.onerror = () => reject(new Error('Terrain image failed to load'))
+      image.src = new URL('../../data/terrain.jpg', import.meta.url).href
+    })
   }
 
   private drawTerrain(ctx: CanvasRenderingContext2D, scale: number): void {

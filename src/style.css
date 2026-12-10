@@ -1357,3 +1357,8 @@ body {
 .legend .swatch.age-5 {
   background: #b79bff;
 }
+
+.layer-count.is-loading {
+  color: #ffd166;
+  border-color: rgba(255, 209, 102, 0.35);
+}

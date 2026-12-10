@@ -1,5 +1,5 @@
 import { definePlugin } from '../core/plugin'
-import { seafloorAgeLayer } from '../layers/lineData'
+import { createSeafloorAgeLayer } from '../layers/lineData'
 
 export default definePlugin({
   id: 'layer.seafloor-age',
@@ -7,6 +7,6 @@ export default definePlugin({
   apiVersion: 1,
   order: 53,
   setup({ app }) {
-    app.registerLayer(seafloorAgeLayer)
+    app.registerLayer(createSeafloorAgeLayer())
   },
 })

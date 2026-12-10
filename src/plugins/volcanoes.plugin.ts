@@ -1,5 +1,5 @@
 import { definePlugin } from '../core/plugin'
-import { volcanoLayer } from '../layers/events'
+import { createVolcanoLayer } from '../layers/events'
 
 export default definePlugin({
   id: 'layer.volcanoes',
@@ -7,6 +7,6 @@ export default definePlugin({
   apiVersion: 1,
   order: 51,
   setup({ app }) {
-    app.registerLayer(volcanoLayer)
+    app.registerLayer(createVolcanoLayer())
   },
 })

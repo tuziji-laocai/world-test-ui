@@ -1,8 +1,6 @@
 import * as THREE from 'three'
-import faultJson from '../../data/faults.json'
-import ageJson from '../../data/seafloor-age.json'
 import { lonLatToVec3 } from '../core/geo'
-import type { LayerPlugin, MapFeature } from '../core/types'
+import type { LayerInstance, LayerPlugin, MapFeature } from '../core/types'
 
 export interface FaultLine {
   name: string
@@ -21,8 +19,18 @@ export interface AgeLine {
   points: number[]
 }
 
-export const faultLines = (faultJson as unknown as { faults: FaultLine[] }).faults
-export const ageLines = (ageJson as unknown as { lines: AgeLine[] }).lines
+export const FAULT_COUNT = 4677
+export const AGE_COUNT = 1316
+
+export async function loadFaultLines(): Promise<FaultLine[]> {
+  const mod = await import('../../data/faults.json')
+  return (mod.default as unknown as { faults: FaultLine[] }).faults
+}
+
+export async function loadAgeLines(): Promise<AgeLine[]> {
+  const mod = await import('../../data/seafloor-age.json')
+  return (mod.default as unknown as { lines: AgeLine[] }).lines
+}
 
 export function faultColor(slip: string): string {
   if (/Subduction|Reverse|Thrust/i.test(slip)) return '#ff6b5c'
@@ -75,6 +83,12 @@ export function ageFeature(line: AgeLine, index: number): MapFeature {
   }
 }
 
+interface LineDatum {
+  points: number[]
+  color: string
+  feature: MapFeature
+}
+
 interface LineLayerOptions {
   id: string
   title: string
@@ -83,7 +97,8 @@ interface LineLayerOptions {
   license: string
   updated: string
   color: string
-  lines: Array<{ points: number[]; color: string; feature: MapFeature }>
+  count: number
+  load: () => Promise<LineDatum[]>
   opacity?: number
 }
 
@@ -96,83 +111,117 @@ export function createLineLayer(options: LineLayerOptions): LayerPlugin {
     license: options.license,
     updated: options.updated,
     color: options.color,
-    count: options.lines.length,
+    count: options.count,
     defaultVisible: false,
     create() {
-      const positions: number[] = []
-      const colors: number[] = []
-      const featureBySegment: MapFeature[] = []
-      const featureColor = new THREE.Color()
-      for (const line of options.lines) {
-        featureColor.set(line.color)
-        const points = line.points
-        for (let i = 2; i < points.length; i += 2) {
-          if (Math.abs(points[i] - points[i - 2]) > 180) continue
-          const a = lonLatToVec3({ lon: points[i - 2], lat: points[i - 1] }, 1.008)
-          const b = lonLatToVec3({ lon: points[i], lat: points[i + 1] }, 1.008)
-          positions.push(a.x, a.y, a.z, b.x, b.y, b.z)
-          colors.push(
-            featureColor.r,
-            featureColor.g,
-            featureColor.b,
-            featureColor.r,
-            featureColor.g,
-            featureColor.b,
-          )
-          featureBySegment.push(line.feature)
-        }
+      const group = new THREE.Group()
+      let loaded = false
+      let loading: Promise<void> | null = null
+      let object: THREE.LineSegments | null = null
+      let geometry: THREE.BufferGeometry | null = null
+      let material: THREE.LineBasicMaterial | null = null
+      let instance: LayerInstance
+
+      const load = async (): Promise<void> => {
+        if (loaded) return
+        if (loading) return loading
+        loading = (async () => {
+          const lines = await options.load()
+          const positions: number[] = []
+          const colors: number[] = []
+          const featureBySegment: MapFeature[] = []
+          const color = new THREE.Color()
+          for (const line of lines) {
+            color.set(line.color)
+            const points = line.points
+            for (let i = 2; i < points.length; i += 2) {
+              if (Math.abs(points[i] - points[i - 2]) > 180) continue
+              const a = lonLatToVec3({ lon: points[i - 2], lat: points[i - 1] }, 1.008)
+              const b = lonLatToVec3({ lon: points[i], lat: points[i + 1] }, 1.008)
+              positions.push(a.x, a.y, a.z, b.x, b.y, b.z)
+              colors.push(color.r, color.g, color.b, color.r, color.g, color.b)
+              featureBySegment.push(line.feature)
+            }
+          }
+          geometry = new THREE.BufferGeometry()
+          geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+          geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+          material = new THREE.LineBasicMaterial({
+            vertexColors: true,
+            transparent: true,
+            opacity: options.opacity ?? 0.72,
+            depthWrite: false,
+          })
+          object = new THREE.LineSegments(geometry, material)
+          object.renderOrder = 6
+          object.userData.featureBySegment = featureBySegment
+          group.add(object)
+          instance.pickables = [object]
+          loaded = true
+        })().finally(() => {
+          loading = null
+        })
+        return loading
       }
-      const geometry = new THREE.BufferGeometry()
-      geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
-      geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
-      const material = new THREE.LineBasicMaterial({
-        vertexColors: true,
-        transparent: true,
-        opacity: options.opacity ?? 0.72,
-        depthWrite: false,
-      })
-      const object = new THREE.LineSegments(geometry, material)
-      object.renderOrder = 6
-      object.userData.featureBySegment = featureBySegment
-      return {
-        object,
-        pickables: [object],
+
+      instance = {
+        object: group,
+        pickables: [],
+        setVisible(visible) {
+          if (visible) return load()
+          return undefined
+        },
         dispose() {
-          geometry.dispose()
-          material.dispose()
+          if (object) group.remove(object)
+          geometry?.dispose()
+          material?.dispose()
         },
       }
+      return instance
     },
   }
 }
 
-export const faultLayer = createLineLayer({
-  id: 'faults',
-  title: '活动断层（主要）',
-  group: '构造',
-  source: 'GEM Global Active Faults (harmonized), >=50 km, 2026 snapshot',
-  license: 'CC BY-SA 4.0',
-  updated: '2026-12',
-  color: '#ff6b5c',
-  lines: faultLines.map((line, index) => ({
-    points: line.points,
-    color: faultColor(line.slip),
-    feature: faultFeature(line, index),
-  })),
-})
+export function createFaultLayer(): LayerPlugin {
+  return createLineLayer({
+    id: 'faults',
+    title: '活动断层（主要）',
+    group: '构造',
+    source: 'GEM Global Active Faults (harmonized), >=50 km, 2026 snapshot',
+    license: 'CC BY-SA 4.0',
+    updated: '2026-12',
+    color: '#ff6b5c',
+    count: FAULT_COUNT,
+    opacity: 0.72,
+    load: async () => {
+      const lines = await loadFaultLines()
+      return lines.map((line, index) => ({
+        points: line.points,
+        color: faultColor(line.slip),
+        feature: faultFeature(line, index),
+      }))
+    },
+  })
+}
 
-export const seafloorAgeLayer = createLineLayer({
-  id: 'seafloor-age',
-  title: '洋壳年龄（等时线）',
-  group: '海洋',
-  source: 'EarthByte present-day seafloor age isochrons (Seton et al., 2020; Zenodo 6782543)',
-  license: 'CC BY 4.0',
-  updated: '2026-12',
-  color: '#ff9a5c',
-  lines: ageLines.map((line, index) => ({
-    points: line.points,
-    color: ageColor(line.age),
-    feature: ageFeature(line, index),
-  })),
-  opacity: 0.62,
-})
+export function createSeafloorAgeLayer(): LayerPlugin {
+  return createLineLayer({
+    id: 'seafloor-age',
+    title: '洋壳年龄（等时线）',
+    group: '海洋',
+    source: 'EarthByte present-day seafloor age isochrons (Seton et al., 2020; Zenodo 6782543)',
+    license: 'CC BY 4.0',
+    updated: '2026-12',
+    color: '#ff9a5c',
+    count: AGE_COUNT,
+    opacity: 0.62,
+    load: async () => {
+      const lines = await loadAgeLines()
+      return lines.map((line, index) => ({
+        points: line.points,
+        color: ageColor(line.age),
+        feature: ageFeature(line, index),
+      }))
+    },
+  })
+}
