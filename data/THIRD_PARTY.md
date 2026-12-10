@@ -50,3 +50,21 @@ This notice must remain with any redistribution of the files.
 - **Citation**: Global Volcanism Program (2025). *Volcanoes of the World* (v. 5.5.3). <https://doi.org/10.5479/si.GVP.VOTW5-2025.5.3>
 - **Terms**: <https://volcano.si.edu/gvp_termsofuse.cfm>
 - **Changes**: compacted to name/location/elevation/type/country/last eruption/short summary; citation must remain.
+
+
+## GEM Global Active Faults
+
+- **Used in**: `data/faults.json`
+- **Source**: Global Earthquake Model Foundation, *GEM Global Active Faults* (harmonized), GitHub `GEMScienceTools/gem-global-active-faults`.
+- **Licence**: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+- **Attribution**: Global Earthquake Model Foundation (GEM).
+- **Changes**: filtered to faults >= 50 km, simplified line geometry, quantised coordinates.
+- **ShareAlike**: the derived fault file remains under CC BY-SA 4.0.
+
+## EarthByte seafloor age isochrons
+
+- **Used in**: `data/seafloor-age.json`
+- **Source**: Seton et al. (2020), present-day seafloor age and spreading parameters; EarthByte / Zenodo record 6782543.
+- **DOI**: <https://doi.org/10.5281/zenodo.6782543>
+- **Licence**: CC BY 4.0.
+- **Changes**: extracted 0–180 Ma isochrons, corrected lon/lat order, simplified polylines.

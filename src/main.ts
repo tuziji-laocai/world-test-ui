@@ -154,6 +154,19 @@ function syncLegend(refs: LayoutRefs, app: MapBackend): void {
     items.push({ label: '深源', className: 'quake-deep' })
   }
   if (visible('volcanoes')) items.push({ label: '火山', className: 'volcano' })
+  if (visible('faults')) {
+    items.push({ label: '逆冲', className: 'fault-reverse' })
+    items.push({ label: '正断', className: 'fault-normal' })
+    items.push({ label: '走滑', className: 'fault-slip' })
+  }
+  if (visible('seafloor-age')) {
+    items.push({ label: '0–10 Ma', className: 'age-0' })
+    items.push({ label: '10–33', className: 'age-1' })
+    items.push({ label: '33–66', className: 'age-2' })
+    items.push({ label: '66–100', className: 'age-3' })
+    items.push({ label: '100–150', className: 'age-4' })
+    items.push({ label: '150+', className: 'age-5' })
+  }
   if (visible('terrain')) items.push({ label: '地形 / 海深', className: 'terrain' })
 
   refs.legend.hidden = items.length === 0

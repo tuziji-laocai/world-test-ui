@@ -2,6 +2,7 @@ import { knowledgePacks } from '../knowledge/packs'
 import { plateAt, plateCatalog } from '../plates/catalog'
 import { BOUNDARY_STYLES, boundaryFeature, boundaryFile } from '../plates/boundaries'
 import { earthquakeFeature, quakeColor, quakePoints, quakeRadius, volcanoFeature, volcanoPoints } from '../layers/events'
+import { ageColor, ageFeature, ageLines, faultColor, faultFeature, faultLines } from '../layers/lineData'
 import { featureForEntry } from '../knowledge/feature'
 import type { KnowledgeEntry, Position } from '../knowledge/types'
 import { moveTool, queryTool, selectTool } from '../tools/builtin'
@@ -29,7 +30,7 @@ interface FlatLayer {
   title: string
   visible: boolean
   color: string
-  kind: 'graticule' | 'plates' | 'knowledge' | 'terrain' | 'events'
+  kind: 'graticule' | 'plates' | 'knowledge' | 'terrain' | 'events' | 'lines'
   group?: string
   source?: string
   license?: string
@@ -40,6 +41,7 @@ interface FlatLayer {
   eventFeature?: (index: number) => MapFeature
   eventColor?: (index: number) => string
   eventRadius?: (index: number) => number
+  lineData?: Array<{ points: number[]; color: string; feature: MapFeature }>
 }
 
 const OCEAN = '#07141f'
@@ -254,6 +256,41 @@ export class FlatMapApp implements MapBackend {
       eventFeature: (index) => volcanoFeature(volcanoPoints[index], index),
       eventColor: () => '#ff6b5c',
       eventRadius: () => 4.5,
+    })
+
+    this.layers.set('faults', {
+      id: 'faults',
+      title: '活动断层（主要）',
+      visible: false,
+      color: '#ff6b5c',
+      kind: 'lines',
+      group: '构造',
+      source: 'GEM Global Active Faults (harmonized), >=50 km, 2026 snapshot',
+      license: 'CC BY-SA 4.0',
+      updated: '2026-12',
+      count: faultLines.length,
+      lineData: faultLines.map((line, index) => ({
+        points: line.points,
+        color: faultColor(line.slip),
+        feature: faultFeature(line, index),
+      })),
+    })
+    this.layers.set('seafloor-age', {
+      id: 'seafloor-age',
+      title: '洋壳年龄（等时线）',
+      visible: false,
+      color: '#ff9a5c',
+      kind: 'lines',
+      group: '海洋',
+      source: 'EarthByte present-day seafloor age isochrons (Seton et al., 2020; Zenodo 6782543)',
+      license: 'CC BY 4.0',
+      updated: '2026-12',
+      count: ageLines.length,
+      lineData: ageLines.map((line, index) => ({
+        points: line.points,
+        color: ageColor(line.age),
+        feature: ageFeature(line, index),
+      })),
     })
 
     this.host = {
@@ -472,6 +509,7 @@ export class FlatMapApp implements MapBackend {
     this.drawPlateRegions(ctx, scale)
     this.drawGraticule(ctx, scale)
     this.drawPlates(ctx, scale)
+    this.drawLineLayers(ctx, scale)
     this.drawKnowledge(ctx, scale)
     this.drawEvents(ctx)
     this.drawShade(ctx, scale)
@@ -708,6 +746,24 @@ export class FlatMapApp implements MapBackend {
     }
   }
 
+  private drawLineLayers(ctx: CanvasRenderingContext2D, scale: number): void {
+    for (const layer of this.layers.values()) {
+      if (layer.kind !== 'lines' || !layer.visible || !layer.lineData) continue
+      ctx.globalAlpha = layer.id === 'faults' ? 0.7 : 0.62
+      ctx.lineWidth = layer.id === 'faults' ? 1 : 1.2
+      for (const line of layer.lineData) {
+        const points = Float64Array.from(line.points)
+        ctx.strokeStyle = line.color
+        this.drawWithCopies(
+          scale,
+          (offset) => this.traceFlat(ctx, points, scale, false, offset),
+          () => ctx.stroke(),
+        )
+      }
+      ctx.globalAlpha = 1
+    }
+  }
+
   private drawKnowledge(ctx: CanvasRenderingContext2D, scale: number): void {
     for (const layer of this.layers.values()) {
       if (layer.kind !== 'knowledge' || !layer.visible || !layer.entries) continue
@@ -891,6 +947,7 @@ export class FlatMapApp implements MapBackend {
     clientX: number,
     clientY: number,
   ): MapFeature | undefined {
+    const scale = this.scale()
     const rect = this.canvas.getBoundingClientRect()
     const x = clientX - rect.left
     const y = clientY - rect.top
@@ -943,6 +1000,40 @@ export class FlatMapApp implements MapBackend {
         const radius = layer.eventRadius?.(index) ?? 3
         if (Math.hypot(projected.x - x, projected.y - y) <= Math.max(6, radius + 2)) {
           return layer.eventFeature(index)
+        }
+      }
+    }
+
+    for (const layer of this.layers.values()) {
+      if (layer.kind !== 'lines' || !layer.visible || !layer.lineData) continue
+      for (const line of layer.lineData) {
+        const points = line.points
+        let previousLon = points[0]
+        let unwrapped = previousLon
+        let previousX = 0
+        let previousY = 0
+        for (let i = 0; i < points.length; i += 2) {
+          const lon = points[i]
+          const lat = points[i + 1]
+          if (i > 0) {
+            let delta = lon - previousLon
+            if (delta > 180) delta -= 360
+            else if (delta < -180) delta += 360
+            unwrapped += delta
+          }
+          const px = this.width / 2 + (unwrapped - this.view.lon) * scale
+          const py = this.height / 2 - (lat - this.view.lat) * scale
+          if (i > 0) {
+            const worldWidth = 360 * scale
+            for (const offset of [-worldWidth, 0, worldWidth]) {
+              if (segmentDistance(x, y, previousX + offset, previousY, px + offset, py) <= 6) {
+                return line.feature
+              }
+            }
+          }
+          previousLon = lon
+          previousX = px
+          previousY = py
         }
       }
     }

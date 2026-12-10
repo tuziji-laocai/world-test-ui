@@ -58,6 +58,20 @@
 - **字段**：名称、经纬度、海拔、类型、国家、最近喷发、摘要。
 - **限制**：Holocene 列表，不等同于当前活动火山；部分年代为负值（公元前）。
 
+### `data/faults.json`
+
+- **来源**：GEM Global Active Faults（harmonized GeoJSON），2026 快照；筛选长度 ≥50 km，坐标简化。
+- **许可**：CC BY-SA 4.0，需署名并以相同许可共享衍生数据；见 [THIRD_PARTY.md](THIRD_PARTY.md)。
+- **字段**：名称、滑动类型、长度、倾角、滑动速率、目录、折线坐标。
+- **限制**：不是完整断层目录；小断层被过滤，几何为简化结果。
+
+### `data/seafloor-age.json`
+
+- **来源**：EarthByte present-day seafloor age isochrons（Seton et al., 2020；GTS2012），Zenodo 6782543。
+- **许可**：CC BY 4.0。
+- **处理**：提取 0–180 Ma 等时线，经纬度校正为 lon/lat，简化折线；1,316 条。
+- **限制**：等时线是年龄等值线，不是连续年龄栅格；不代表实测年龄。
+
 ### `data/plate-content.json`
 
 - **内容**：51 个板块（10 主要 + 41 小）的文献摘要（岩石圈/地壳、运动、边界、地质特征）。

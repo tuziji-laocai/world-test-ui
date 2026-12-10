@@ -37,6 +37,7 @@
 - Layer groups: layer metadata (`group`, `source`, `license`, `updated`), a `底图 / 构造 / 自然 / 海洋 / 人文` tree, parent tri-state toggles, per-layer counts and source tooltips; dynamic legend.
 - Terrain/bathymetry: NOAA ETOPO1 0.25° downsampled relief texture, sun-aware shader overlay in 3D and translucent base in 2D.
 - Earthquakes and volcanoes: USGS M6+ 1970–2026 (7,962 points) and Smithsonian GVP Holocene (1,209) point layers with clickable details, depth/magnitude colours and dynamic legend.
+- Faults and seafloor age: GEM major active faults (4,677 lines, >=50 km, slip-type colours) and EarthByte seafloor-age isochrons (1,316 lines, age-band colours); 3D LineSegments and 2D polylines, clickable details and dynamic legends. Hidden layers no longer intercept 3D picking.
 
 - PB2002 plate boundary layer with subduction zones highlighted, toggled from the footer.
 - Layer toggles are now generated from the registered layers, with a legend for boundaries.

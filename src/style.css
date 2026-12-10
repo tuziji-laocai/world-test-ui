@@ -1316,3 +1316,44 @@ body {
     max-width: calc(100% - 36px);
   }
 }
+
+.legend {
+  flex-wrap: wrap;
+  max-width: calc(100% - 36px);
+}
+
+.legend .swatch.fault-reverse {
+  background: #ff6b5c;
+}
+
+.legend .swatch.fault-normal {
+  background: #ffd166;
+}
+
+.legend .swatch.fault-slip {
+  background: #6fb8ff;
+}
+
+.legend .swatch.age-0 {
+  background: #ff5c5c;
+}
+
+.legend .swatch.age-1 {
+  background: #ff9a5c;
+}
+
+.legend .swatch.age-2 {
+  background: #ffd166;
+}
+
+.legend .swatch.age-3 {
+  background: #9fe08f;
+}
+
+.legend .swatch.age-4 {
+  background: #6fb8ff;
+}
+
+.legend .swatch.age-5 {
+  background: #b79bff;
+}

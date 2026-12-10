@@ -15,7 +15,7 @@ terra-shell/
 │  │  ├─ types.ts      # ToolPlugin / LayerPlugin / ToolHost
 │  │  └─ viewpoint.ts  # 视角包与校验
 │  ├─ plugins/         # 自动发现的 *.plugin.ts（内置、测距、边界、地形、地震、火山）
-│  ├─ layers/          # graticule、plateBoundaries、plateOverlay、events
+│  ├─ layers/          # graticule、plateBoundaries、plateOverlay、events、lineData
 │  ├─ tools/           # builtin.ts、measure.ts
 │  ├─ knowledge/       # 知识类型、校验、数据包 loader
 │  ├─ plates/          # 板块 catalog、文献内容、边界分类、多边形
@@ -74,7 +74,9 @@ src/plugins/*.plugin.ts
 - **面片与标签**：3D 用 2048×1024 的等距圆柱 Canvas 纹理贴到 1.002 半径球面，主要板块用 Sprite 标签；2D 直接画在同一条 Canvas 上。颜色按主要/小板块区分，选中板块用金色高亮。
 - **点击**：3D 的 `plateHit` 透明球面把任意板块区域点击反查为 `plateAt()`；2D 用点在多边形内判定。标记、知识线/面/边界优先于面片命中。
 - **图层树**：每层带 `group`（底图/构造/自然/海洋/人文）、`source`、`license`、`updated`；UI 按组渲染，组标题支持三态开关，图例按可见图层动态生成。
-- **新专题**：`terrain` 为 ETOPO1 半透明球面（自定义 shader 跟随太阳方向）；`earthquakes` 与 `volcanoes` 为 `THREE.Points`，拾取时用点索引映射到 `MapFeature`；2D 用同一份数据按深度/类型绘制圆点。
+- **新专题**：`terrain` 为 ETOPO1 半透明球面（自定义 shader 跟随太阳方向）；`earthquakes` 与 `volcanoes` 为 `THREE.Points`，拾取时用点索引映射到 `MapFeature`；`faults`、`seafloor-age` 为 `THREE.LineSegments`，按线段索引映射到 feature；2D 用同一份数据绘制圆点/折线。
+- **可见性拾取**：`GlobeApp` 在图层可见性变化时重建 `pickables`，隐藏图层的标记/线段不再拦截点击。
+- **跨日期变更线**：线数据先归一化经度；3D 跳过跨界线段，2D 用连续展开 + 三份副本。
 - **数据**：`data/plate-polygons.json` 保存 51 个板块轮廓；`data/plate-meta.json` 提供类型、面积、相邻板块与欧拉极；`data/plate-content.json` 提供 51 个板块（10 主要 + 41 小）的文献摘要；`data/knowledge/plates*.json` 提供代表点与简介。若某板块没有文献条目，modal 会回退到结构化摘要。
 - **边界**：`data/plate-boundaries.json` 的 241 段带 `type`（divergent/convergent/transform）、`class`、`lengthKm`、`plateA/B`；3D/2D 按类型着色，点击弹出边界详情。
 - **UI**：同一「构造板块」图层，主要/小板块不同标记；图层面板显示条目计数；「板块列表」支持搜索/筛选，选中后定位并打开详情。

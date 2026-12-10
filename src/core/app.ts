@@ -270,7 +270,15 @@ export class GlobeApp implements MapBackend {
     instance.object.visible = visible
     this.globeGroup.add(instance.object)
     this.layers.set(layer.id, { plugin: layer, instance, visible })
-    if (instance.pickables) this.pickables.push(...instance.pickables)
+    this.rebuildPickables()
+  }
+
+  private rebuildPickables(): void {
+    this.pickables = [this.plateHit]
+    for (const layer of this.layers.values()) {
+      if (!layer.visible) continue
+      if (layer.instance.pickables) this.pickables.push(...layer.instance.pickables)
+    }
   }
 
   listLayers(): Array<{ id: string; title: string; visible: boolean; color?: string; count?: number; group?: string; source?: string; license?: string; updated?: string }> {
@@ -292,6 +300,7 @@ export class GlobeApp implements MapBackend {
     if (!layer) return
     layer.visible = visible
     layer.instance.object.visible = visible
+    this.rebuildPickables()
   }
 
   registerViewpoint(pack: ViewpointPack): void {
@@ -372,6 +381,15 @@ export class GlobeApp implements MapBackend {
       if (index !== undefined && features?.[index]?.lonLat) {
         return { lonLat: features[index].lonLat, feature: features[index] }
       }
+    }
+
+    const segmentedFeatures = featureHit?.object.userData
+      .featureBySegment as MapFeature[] | undefined
+    if (segmentedFeatures) {
+      const rawIndex = featureHit?.index
+      const featureIndex = rawIndex === undefined ? -1 : Math.floor(rawIndex / 2)
+      const feature = segmentedFeatures[featureIndex]
+      if (feature?.lonLat) return { lonLat: feature.lonLat, feature }
     }
 
     if (featureHit && (!sphereHit || featureHit.distance < sphereHit.distance)) {
