@@ -42,7 +42,7 @@ interface FlatLayer {
   eventFeature?: (index: number) => MapFeature
   eventColor?: (index: number) => string
   eventRadius?: (index: number) => number
-  lineData?: Array<{ points: number[]; color: string; feature: MapFeature }>
+  lineData?: Array<{ points: number[]; color: string; feature: MapFeature; label?: string; major?: boolean }>
   loader?: () => Promise<void>
   loaded?: boolean
   loading?: boolean
@@ -328,6 +328,8 @@ export class FlatMapApp implements MapBackend {
         points: line.points,
         color: currentColor(line.kind),
         feature: currentFeature(line, index),
+        label: line.name,
+        major: line.major,
       }))
     }
     this.layers.set('currents', currentLayer)
@@ -722,42 +724,6 @@ export class FlatMapApp implements MapBackend {
     }
   }
 
-  private drawCurrentArrow(
-    ctx: CanvasRenderingContext2D,
-    points: ArrayLike<number>,
-    color: string,
-    scale: number,
-  ): void {
-    if (points.length < 4) return
-    const n = points.length
-    const lonA = normalizeLon(points[n - 4] - this.view.lon)
-    const latA = points[n - 3]
-    const lonB = normalizeLon(points[n - 2] - this.view.lon)
-    const latB = points[n - 1]
-    const xA = this.width / 2 + lonA * scale
-    const yA = this.height / 2 - (latA - this.view.lat) * scale
-    const xB = this.width / 2 + lonB * scale
-    const yB = this.height / 2 - (latB - this.view.lat) * scale
-    const angle = Math.atan2(yB - yA, xB - xA)
-    const size = 6
-    const worldWidth = 360 * scale
-    ctx.fillStyle = color
-    for (const offset of [-worldWidth, 0, worldWidth]) {
-      ctx.beginPath()
-      ctx.moveTo(xB + offset, yB)
-      ctx.lineTo(
-        xB + offset - size * Math.cos(angle - Math.PI / 6),
-        yB - size * Math.sin(angle - Math.PI / 6),
-      )
-      ctx.lineTo(
-        xB + offset - size * Math.cos(angle + Math.PI / 6),
-        yB - size * Math.sin(angle + Math.PI / 6),
-      )
-      ctx.closePath()
-      ctx.fill()
-    }
-  }
-
   private drawPlateRegions(ctx: CanvasRenderingContext2D, scale: number): void {
     const layer = this.layers.get('knowledge.构造板块')
     if (!layer?.visible) return
@@ -854,22 +820,190 @@ export class FlatMapApp implements MapBackend {
     }
   }
 
+  private traceSmoothFlat(
+    ctx: CanvasRenderingContext2D,
+    points: Float64Array,
+    scale: number,
+    offset = 0,
+  ): void {
+    if (points.length < 4) return
+    const screen: Array<{ x: number; y: number }> = []
+    let previousLon = points[0]
+    let unwrapped = previousLon
+    for (let i = 0; i < points.length; i += 2) {
+      const lon = points[i]
+      const lat = points[i + 1]
+      if (i > 0) {
+        let delta = lon - previousLon
+        if (delta > 180) delta -= 360
+        else if (delta < -180) delta += 360
+        unwrapped += delta
+      }
+      screen.push({
+        x: this.width / 2 + (unwrapped - this.view.lon) * scale + offset,
+        y: this.height / 2 - (lat - this.view.lat) * scale,
+      })
+      previousLon = lon
+    }
+    if (screen.length < 2) return
+    ctx.beginPath()
+    ctx.moveTo(screen[0].x, screen[0].y)
+    if (screen.length === 2) {
+      ctx.lineTo(screen[1].x, screen[1].y)
+      return
+    }
+    for (let i = 1; i < screen.length - 1; i += 1) {
+      const current = screen[i]
+      const next = screen[i + 1]
+      ctx.quadraticCurveTo(current.x, current.y, (current.x + next.x) / 2, (current.y + next.y) / 2)
+    }
+    const last = screen[screen.length - 1]
+    ctx.lineTo(last.x, last.y)
+  }
+
+  private drawCurrentArrows(
+    ctx: CanvasRenderingContext2D,
+    points: Float64Array,
+    scale: number,
+  ): void {
+    if (points.length < 4) return
+    const screen: Array<{ x: number; y: number }> = []
+    let previousLon = points[0]
+    let unwrapped = previousLon
+    for (let i = 0; i < points.length; i += 2) {
+      const lon = points[i]
+      const lat = points[i + 1]
+      if (i > 0) {
+        let delta = lon - previousLon
+        if (delta > 180) delta -= 360
+        else if (delta < -180) delta += 360
+        unwrapped += delta
+      }
+      screen.push({
+        x: this.width / 2 + (unwrapped - this.view.lon) * scale,
+        y: this.height / 2 - (lat - this.view.lat) * scale,
+      })
+      previousLon = lon
+    }
+    const lengths: number[] = []
+    let total = 0
+    for (let i = 1; i < screen.length; i += 1) {
+      const length = Math.hypot(screen[i].x - screen[i - 1].x, screen[i].y - screen[i - 1].y)
+      lengths.push(length)
+      total += length
+    }
+    if (total < 40) return
+    const worldWidth = 360 * scale
+    ctx.fillStyle = '#f4fbff'
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)'
+    ctx.lineWidth = 1
+    ctx.globalAlpha = 1
+    for (const fraction of [0.24, 0.5, 0.76]) {
+      let target = total * fraction
+      let index = 0
+      while (index < lengths.length - 1 && target > lengths[index]) {
+        target -= lengths[index]
+        index += 1
+      }
+      const from = screen[index]
+      const to = screen[index + 1] ?? screen[index]
+      const segmentLength = Math.max(1, lengths[index] ?? 1)
+      const ratio = Math.min(1, target / segmentLength)
+      const x = from.x + (to.x - from.x) * ratio
+      const y = from.y + (to.y - from.y) * ratio
+      const angle = Math.atan2(to.y - from.y, to.x - from.x)
+      const size = 7
+      for (const offset of [-worldWidth, 0, worldWidth]) {
+        ctx.beginPath()
+        ctx.moveTo(x + offset, y)
+        ctx.lineTo(
+          x + offset - size * Math.cos(angle - Math.PI / 6),
+          y - size * Math.sin(angle - Math.PI / 6),
+        )
+        ctx.lineTo(
+          x + offset - size * Math.cos(angle + Math.PI / 6),
+          y - size * Math.sin(angle + Math.PI / 6),
+        )
+        ctx.closePath()
+        ctx.fill()
+        ctx.stroke()
+      }
+    }
+  }
+
+  private drawCurrentLabels(
+    ctx: CanvasRenderingContext2D,
+    layer: FlatLayer,
+    scale: number,
+    boxes: Array<{ x: number; y: number; w: number; h: number }>,
+  ): void {
+    if (!layer.lineData) return
+    ctx.font = '9px "PingFang SC", "Noto Sans SC", sans-serif'
+    ctx.textBaseline = 'middle'
+    for (const line of layer.lineData) {
+      if (!line.label) continue
+      if (!line.major && scale < 5) continue
+      const points = line.points
+      const n = points.length
+      const mid = Math.floor(n / 4) * 2
+      const lon = normalizeLon(points[mid] - this.view.lon)
+      const lat = points[mid + 1]
+      const x = this.width / 2 + lon * scale + 7
+      const y = this.height / 2 - (lat - this.view.lat) * scale - 11
+      const width = ctx.measureText(line.label).width + 10
+      const height = 14
+      if (x < 4 || y < 4 || x + width > this.width - 4) continue
+      if (boxes.some((box) => x < box.x + box.w + 3 && x + width > box.x - 3 && y < box.y + box.h + 2 && y + height > box.y - 2)) {
+        continue
+      }
+      boxes.push({ x, y, w: width, h: height })
+      ctx.fillStyle = 'rgba(3, 11, 20, 0.78)'
+      ctx.fillRect(x, y, width, height)
+      ctx.fillStyle = line.color
+      ctx.fillRect(x, y, 2, height)
+      ctx.fillStyle = '#dff3ff'
+      ctx.fillText(line.label, x + 6, y + height / 2 + 0.5)
+    }
+  }
+
   private drawLineLayers(ctx: CanvasRenderingContext2D, scale: number): void {
     for (const layer of this.layers.values()) {
       if ((layer.kind !== 'lines' && layer.kind !== 'currents') || !layer.visible || !layer.lineData) continue
-      ctx.globalAlpha = layer.id === 'faults' ? 0.7 : 0.62
-      ctx.lineWidth = layer.id === 'faults' ? 1 : 1.2
+      const isCurrent = layer.kind === 'currents'
+      const labelBoxes: Array<{ x: number; y: number; w: number; h: number }> = []
       for (const line of layer.lineData) {
         const points = Float64Array.from(line.points)
         ctx.strokeStyle = line.color
-        this.drawWithCopies(
-          scale,
-          (offset) => this.traceFlat(ctx, points, scale, false, offset),
-          () => ctx.stroke(),
-        )
-        if (layer.kind === 'currents') this.drawCurrentArrow(ctx, points, line.color, scale)
+        ctx.lineCap = 'round'
+        ctx.lineJoin = 'round'
+        if (isCurrent) {
+          ctx.globalAlpha = 0.1
+          ctx.lineWidth = 7
+          this.drawWithCopies(
+            scale,
+            (offset) => this.traceSmoothFlat(ctx, points, scale, offset),
+            () => ctx.stroke(),
+          )
+          ctx.globalAlpha = 0.96
+          ctx.lineWidth = 2.2
+          this.drawWithCopies(
+            scale,
+            (offset) => this.traceSmoothFlat(ctx, points, scale, offset),
+            () => ctx.stroke(),
+          )
+          this.drawCurrentArrows(ctx, points, scale)
+        } else {
+          ctx.globalAlpha = layer.id === 'faults' ? 0.7 : 0.62
+          ctx.lineWidth = layer.id === 'faults' ? 1 : 1.2
+          this.drawWithCopies(
+            scale,
+            (offset) => this.traceFlat(ctx, points, scale, false, offset),
+            () => ctx.stroke(),
+          )
+        }
       }
       ctx.globalAlpha = 1
+      if (isCurrent) this.drawCurrentLabels(ctx, layer, scale, labelBoxes)
     }
   }
 

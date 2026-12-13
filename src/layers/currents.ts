@@ -8,6 +8,7 @@ export interface CurrentLine {
   ocean: string
   points: number[]
   summary: string
+  major?: boolean
 }
 
 export const CURRENT_COUNT = 20
@@ -38,6 +39,46 @@ export function currentFeature(line: CurrentLine, index: number): MapFeature {
   }
 }
 
+function makeCurrentLabel(text: string, color: string): THREE.Sprite {
+  const canvas = document.createElement('canvas')
+  canvas.width = 256
+  canvas.height = 48
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return new THREE.Sprite()
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
+  ctx.font = '600 22px "PingFang SC", "Noto Sans SC", sans-serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.9)'
+  ctx.shadowBlur = 5
+  ctx.fillStyle = '#f1fbff'
+  ctx.fillText(text, 128, 23)
+  ctx.shadowBlur = 0
+  ctx.fillStyle = color
+  ctx.fillRect(128 - Math.max(16, text.length * 11), 40, Math.max(32, text.length * 22), 2)
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  const material = new THREE.SpriteMaterial({
+    map: texture,
+    transparent: true,
+    opacity: 0,
+    depthTest: true,
+    depthWrite: false,
+  })
+  const sprite = new THREE.Sprite(material)
+  sprite.scale.set(0.38, 0.071, 1)
+  const world = new THREE.Vector3()
+  const normal = new THREE.Vector3()
+  const toCamera = new THREE.Vector3()
+  sprite.onBeforeRender = (_renderer, _scene, camera) => {
+    sprite.getWorldPosition(world)
+    normal.copy(world).normalize()
+    toCamera.copy(camera.position).sub(world).normalize()
+    material.opacity = normal.dot(toCamera) > 0.42 ? 1 : 0
+  }
+  return sprite
+}
+
 export function createCurrentLayer(): LayerPlugin {
   return {
     id: 'currents',
@@ -53,11 +94,6 @@ export function createCurrentLayer(): LayerPlugin {
       const group = new THREE.Group()
       let loaded = false
       let loading: Promise<void> | null = null
-      let lineObject: THREE.LineSegments | null = null
-      let lineGeometry: THREE.BufferGeometry | null = null
-      let lineMaterial: THREE.LineBasicMaterial | null = null
-      const coneGeometries: THREE.BufferGeometry[] = []
-      const coneMaterials: THREE.Material[] = []
       let instance: LayerInstance
 
       const load = async (): Promise<void> => {
@@ -65,63 +101,84 @@ export function createCurrentLayer(): LayerPlugin {
         if (loading) return loading
         loading = (async () => {
           const lines = await loadCurrents()
-          const positions: number[] = []
-          const colors: number[] = []
-          const featureBySegment: MapFeature[] = []
-          const color = new THREE.Color()
+          const pickables: THREE.Object3D[] = []
+          const tubeGeometries: THREE.BufferGeometry[] = []
+          const tubeMaterials: THREE.Material[] = []
+          const coneGeometries: THREE.BufferGeometry[] = []
+          const coneMaterials: THREE.Material[] = []
           for (let index = 0; index < lines.length; index += 1) {
             const line = lines[index]
             const feature = currentFeature(line, index)
-            color.set(currentColor(line.kind))
-            const points = line.points
-            let lastA: THREE.Vector3 | null = null
-            let lastB: THREE.Vector3 | null = null
-            for (let i = 2; i < points.length; i += 2) {
-              if (Math.abs(points[i] - points[i - 2]) > 180) continue
-              const av = lonLatToVec3({ lon: points[i - 2], lat: points[i - 1] }, 1.01)
-              const bv = lonLatToVec3({ lon: points[i], lat: points[i + 1] }, 1.01)
-              const a = new THREE.Vector3(av.x, av.y, av.z)
-              const b = new THREE.Vector3(bv.x, bv.y, bv.z)
-              positions.push(a.x, a.y, a.z, b.x, b.y, b.z)
-              colors.push(color.r, color.g, color.b, color.r, color.g, color.b)
-              featureBySegment.push(feature)
-              lastA = a
-              lastB = b
+            const color = currentColor(line.kind)
+            const points: THREE.Vector3[] = []
+            for (let i = 0; i < line.points.length; i += 2) {
+              const v = lonLatToVec3(
+                { lon: line.points[i], lat: line.points[i + 1] },
+                1.012,
+              )
+              points.push(new THREE.Vector3(v.x, v.y, v.z))
             }
-            if (lastA && lastB) {
-              const direction = lastB.clone().sub(lastA)
-              if (direction.lengthSq() > 0) {
-                const geometry = new THREE.ConeGeometry(0.009, 0.026, 6)
-                const material = new THREE.MeshBasicMaterial({
-                  color: currentColor(line.kind),
-                  transparent: true,
-                  opacity: 1,
-                  depthWrite: false,
-                })
-                const cone = new THREE.Mesh(geometry, material)
-                cone.position.copy(lastB)
-                cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize())
-                cone.renderOrder = 7
-                group.add(cone)
-                coneGeometries.push(geometry)
-                coneMaterials.push(material)
-              }
+            if (points.length < 2) continue
+            const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal')
+            const haloGeometry = new THREE.TubeGeometry(curve, 64, 0.0095, 5, false)
+            const haloMaterial = new THREE.MeshBasicMaterial({
+              color,
+              transparent: true,
+              opacity: 0.12,
+              depthWrite: false,
+            })
+            const halo = new THREE.Mesh(haloGeometry, haloMaterial)
+            halo.renderOrder = 6
+            group.add(halo)
+
+            const geometry = new THREE.TubeGeometry(curve, 64, 0.0055, 5, false)
+            const material = new THREE.MeshBasicMaterial({
+              color,
+              transparent: true,
+              opacity: 0.96,
+              depthWrite: false,
+            })
+            const tube = new THREE.Mesh(geometry, material)
+            tube.renderOrder = 7
+            tube.userData.feature = feature
+            group.add(tube)
+            pickables.push(tube)
+            tubeGeometries.push(geometry)
+            tubeMaterials.push(material)
+
+            if (line.major) {
+              const sprite = makeCurrentLabel(line.name, color)
+              const labelPoint = curve.getPoint(0.56).normalize().multiplyScalar(1.045)
+              sprite.position.copy(labelPoint)
+              sprite.renderOrder = 9
+              group.add(sprite)
+            }
+
+            const point = curve.getPoint(0.9)
+            const tangent = curve.getTangent(0.9).normalize()
+            if (tangent.lengthSq() > 0) {
+              const normal = point.clone().normalize()
+              const side = new THREE.Vector3().crossVectors(tangent, normal).normalize()
+              const tip = point.clone().addScaledVector(tangent, 0.026)
+              const base = point.clone().addScaledVector(tangent, -0.008)
+              const left = base.clone().addScaledVector(side, 0.012)
+              const right = base.clone().addScaledVector(side, -0.012)
+              const arrowGeometry = new THREE.BufferGeometry().setFromPoints([tip, left, right])
+              const arrowMaterial = new THREE.MeshBasicMaterial({
+                color,
+                transparent: true,
+                opacity: 0.95,
+                depthWrite: false,
+                side: THREE.DoubleSide,
+              })
+              const arrow = new THREE.Mesh(arrowGeometry, arrowMaterial)
+              arrow.renderOrder = 8
+              group.add(arrow)
+              coneGeometries.push(arrowGeometry)
+              coneMaterials.push(arrowMaterial)
             }
           }
-          lineGeometry = new THREE.BufferGeometry()
-          lineGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
-          lineGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
-          lineMaterial = new THREE.LineBasicMaterial({
-            vertexColors: true,
-            transparent: true,
-            opacity: 0.86,
-            depthWrite: false,
-          })
-          lineObject = new THREE.LineSegments(lineGeometry, lineMaterial)
-          lineObject.renderOrder = 6
-          lineObject.userData.featureBySegment = featureBySegment
-          group.add(lineObject)
-          instance.pickables = [lineObject]
+          instance.pickables = pickables
           loaded = true
         })().finally(() => {
           loading = null
@@ -137,11 +194,20 @@ export function createCurrentLayer(): LayerPlugin {
           return undefined
         },
         dispose() {
-          if (lineObject) group.remove(lineObject)
-          lineGeometry?.dispose()
-          lineMaterial?.dispose()
-          for (const geometry of coneGeometries) geometry.dispose()
-          for (const material of coneMaterials) material.dispose()
+          group.traverse((child) => {
+            if (child instanceof THREE.Mesh) {
+              child.geometry.dispose()
+              const material = child.material
+              if (Array.isArray(material)) material.forEach((item) => item.dispose())
+              else material.dispose()
+            }
+            if (child instanceof THREE.Sprite) {
+              const material = child.material
+              material.map?.dispose()
+              material.dispose()
+            }
+          })
+          group.clear()
         },
       }
       return instance

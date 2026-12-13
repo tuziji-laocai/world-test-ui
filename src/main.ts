@@ -229,6 +229,7 @@ function syncLegend(refs: LayoutRefs, app: MapBackend): void {
   if (visible('currents')) {
     items.push({ label: '暖流', className: 'current-warm' })
     items.push({ label: '寒流', className: 'current-cold' })
+    items.push({ label: '箭头 = 流向', className: 'current-flow' })
   }
   if (visible('seafloor-age')) {
     items.push({ label: '0–10 Ma', className: 'age-0' })

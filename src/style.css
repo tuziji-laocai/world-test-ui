@@ -1419,3 +1419,21 @@ body {
 .legend .swatch.current-cold {
   background: #6fb8ff;
 }
+
+.legend .swatch.current-flow {
+  position: relative;
+  width: 12px;
+  height: 2px;
+  border-radius: 0;
+  background: #9fb8cf;
+}
+
+.legend .swatch.current-flow::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: -1px;
+  border-top: 3px solid transparent;
+  border-bottom: 3px solid transparent;
+  border-left: 5px solid #9fb8cf;
+}
