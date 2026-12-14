@@ -77,3 +77,12 @@ This notice must remain with any redistribution of the files.
 - **Licence**: U.S. Government work / public domain.
 - **Changes**: 20 major currents converted into simplified schematic polylines by TerraShell; not measured velocity fields.
 - **Disclaimer**: not for navigation; direction is schematic.
+
+
+## NOAA HYCOM
+
+- **Used in**: `public/current-field/`
+- **Source**: HYCOM ESPC-D-V02 global 1/12° analysis/forecast, NOAA HYCOM / Naval Research Laboratory.
+- **Licence**: U.S. Government work / public domain.
+- **Changes**: surface layer sampled, downsampled to 0.48°, quantised to int16, one 2026-12-14 12Z snapshot.
+- **Disclaimer**: model analysis/forecast, not an observed current field.

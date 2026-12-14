@@ -18,7 +18,7 @@
 | WebGL 不可用时自动切到 2D 等距圆柱视图（也可 `?2d` 强制） | 2D 下的测距与编辑工具 |
 | 分组图层：底图 / 构造 / 自然 / 海洋 / 人文；父子三态开关、计数与来源提示 | 图层透明度、比例尺范围 |
 | 大数据图层懒加载：首次开启才下载数据；初始 JS 约 413 KB（gzip 126 KB） | 瓦片/COG/PMTiles 级分区加载 |
-| 地形/海深、USGS 地震 7,962、GVP 火山 1,209、GEM 断层 4,677、EarthByte 洋壳年龄 1,316、主要洋流 20、海洋知识 7 | 气候、人口等后续专题 |
+| 地形/海深、USGS 地震 7,962、GVP 火山 1,209、GEM 断层 4,677、EarthByte 洋壳年龄 1,316、主要洋流 20、HYCOM 0.48° 流场、海洋知识 7 | 实时流场时间轴、气候、人口等后续专题 |
 | PB2002 板块边界：离散 / 汇聚 / 转换分色、动态图例、点击详情 | 超大区域的贴地渲染（当前填充略高于球面） |
 | 知识数据包：点 / 线 / 面（山脉、沙漠、环太平洋带） | 更多真实数据与精确边界 |
 | 构造板块：10 个主要 + 41 个小板块（同一图层） | 更多板块运动/应力数据 |
@@ -58,6 +58,7 @@ pnpm build      # 静态产物到 dist/
 - **洋壳年龄**：海洋组开启「洋壳年龄」，EarthByte 等时线按 0–10 / 10–33 / 33–66 / 66–100 / 100–150 / 150+ Ma 分色。
 - **主要洋流**：海洋组开启「主要洋流」，20 条暖流/寒流示意线，2D 带箭头，3D 带锥形方向标；点击看海域和说明。
 - **海洋地理**：海洋组「海洋地理」收入 7 条海沟、洋中脊、海山链、珊瑚礁、马尾藻海等条目。
+- **HYCOM 流场**：海洋组开启「HYCOM 流场」，加载 2026-12-14 12Z 的全球 0.48° 表层 U/V 场；箭头按流速着色，数据为 HYCOM 分析/预报而非实测观测。
 - **构造板块**：图层面板开启「构造板块」，显示 51 个板块半透明面片、主要板块名称和标记；点面片或标记查看类型、面积、相邻板块、欧拉极运动与平面图。
 - **小板块**：41 个 PB2002 小板块（加勒比、科科斯、胡安·德富卡、斯科舍等）与主要板块放在同一个「构造板块」图层；小板块用青绿色小标记，详情里二级分类显示为「小板块/微板块」。
 - **板块详情**：点板块面片或标记会弹出平面图、示意等高线和文献资料；等高线由程序生成，绿低暖高，**不是真实高程**。主要板块和小板块都支持。关闭弹窗后，信息卡上的「查看平面图」「定位到板块」可再次打开/聚焦。
@@ -172,6 +173,40 @@ WebGL 不可用时，页面自动切换到 Canvas 2D 的等距圆柱世界地图
 
 > 洋流为 NOAA 参考下的**简化示意折线**，不是实测流场；海洋知识条目同样是简化几何，正式数据需按资料核校。
 
+## HYCOM 流场（第一版）
+
+![HYCOM 流场（3D）](docs/assets/current-field-3d.png)
+
+![HYCOM 流场（2D）](docs/assets/current-field-2d.png)
+
+- 数据：HYCOM ESPC-D-V02 全球 1/12° 表层流场，降采样到 0.48°
+- 快照：2026-12-14 12Z
+- 网格：750 × 355，U/V 各 int16，约 1 MB
+- 3D：球面箭头，按流速着色
+- 2D：屏幕采样箭头，按流速着色
+- 图层首次开启才加载 manifest 和二进制，不进入首屏
+
+**不是实时观测**：HYCOM 是模型分析/预报；延迟、预报时长和精度以数据源为准。
+
+### 换数据源接口
+
+当前实现走 `CurrentFieldSource`：
+
+```ts
+interface CurrentFieldSource {
+  loadManifest(): Promise<CurrentFieldManifest>
+  loadFrame(manifest?: CurrentFieldManifest): Promise<CurrentFieldFrame>
+}
+```
+
+默认从 `public/current-field/` 读取。以后放 R2 只需设置：
+
+```bash
+VITE_CURRENTS_BASE=https://data.example.com/current-field/
+```
+
+只要保持同样的 `manifest.json + U/V int16` 契约，不需要改图层代码。后续时间轴、LOD、Worker 解码都接在这个接口上。
+
 ## 板块资料
 
 10 个主要板块和 41 个小板块都补充了文献摘要，内容包括：
@@ -189,7 +224,7 @@ WebGL 不可用时，页面自动切换到 Canvas 2D 的等距圆柱世界地图
 
 - 代码许可：**MIT**（见 [LICENSE](LICENSE)）。
 - 陆地轮廓：Natural Earth 1:50m land（公有领域），量化到 0.05°，处理方式见 [data/sources.md](data/sources.md)。
-- 地形/海深：NOAA ETOPO1（公有领域），0.25° 降采样生成 2048×1024 地形纹理；地震：USGS Earthquake Catalog（公有领域）；火山：Smithsonian GVP（使用条款/引用要求）；断层：GEM Global Active Faults（CC BY-SA 4.0）；洋壳年龄：EarthByte（CC BY 4.0）；洋流：NOAA Ocean Service / PMEL 主要表层流参考的简化示意折线。
+- 地形/海深：NOAA ETOPO1（公有领域），0.25° 降采样生成 2048×1024 地形纹理；地震：USGS Earthquake Catalog（公有领域）；火山：Smithsonian GVP（使用条款/引用要求）；断层：GEM Global Active Faults（CC BY-SA 4.0）；洋壳年龄：EarthByte（CC BY 4.0）；洋流：NOAA Ocean Service / PMEL 主要表层流参考的简化示意折线；HYCOM 流场：NOAA HYCOM / NRL 公开数据，模型分析/预报。
 - 数据快照与许可详见 [data/sources.md](data/sources.md) 与 [data/THIRD_PARTY.md](data/THIRD_PARTY.md)。
 - **大数据的边界**：当前懒加载仍是整包 JSON；若后续接入实测洋流、气候、人口等更大数据集，应改为 **按 bbox/zoom 分块**（PMTiles / COG / 瓦片），并用 Web Worker + IndexedDB 缓存。图层 API 已预留 `setVisible()` 异步入口。
 - 板块边界：PB2002（Bird 2003），经 fraxen/tectonicplates 整理；离散/汇聚/转换及长度来自 PB2002_steps，欧拉极来自 PB2002_poles，**ODC-BY 1.0**；署名与许可见 [data/THIRD_PARTY.md](data/THIRD_PARTY.md)。

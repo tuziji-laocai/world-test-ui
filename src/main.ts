@@ -61,6 +61,7 @@ const LAYER_CHILD_ORDER = [
   'knowledge.地勘',
   'seafloor-age',
   'currents',
+  'current-field',
   'knowledge.海洋地理',
   'knowledge.自然地理',
   'knowledge.人文地理',
@@ -230,6 +231,12 @@ function syncLegend(refs: LayoutRefs, app: MapBackend): void {
     items.push({ label: '暖流', className: 'current-warm' })
     items.push({ label: '寒流', className: 'current-cold' })
     items.push({ label: '箭头 = 流向', className: 'current-flow' })
+  }
+  if (visible('current-field')) {
+    items.push({ label: '0.2 m/s', className: 'field-speed-1' })
+    items.push({ label: '0.5 m/s', className: 'field-speed-2' })
+    items.push({ label: '1.0 m/s', className: 'field-speed-3' })
+    items.push({ label: 'HYCOM 12-14', className: 'field-time' })
   }
   if (visible('seafloor-age')) {
     items.push({ label: '0–10 Ma', className: 'age-0' })

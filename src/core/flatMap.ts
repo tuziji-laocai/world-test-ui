@@ -4,6 +4,7 @@ import { BOUNDARY_STYLES, boundaryFeature, boundaryFile } from '../plates/bounda
 import { earthquakeFeature, quakeColor, quakeRadius, volcanoFeature, loadQuakePoints, loadVolcanoPoints, QUAKE_COUNT, VOLCANO_COUNT } from '../layers/events'
 import { ageColor, ageFeature, faultColor, faultFeature, loadAgeLines, loadFaultLines, FAULT_COUNT, AGE_COUNT } from '../layers/lineData'
 import { CURRENT_COUNT, currentColor, currentFeature, loadCurrents } from '../layers/currents'
+import { loadCurrentField, sampleCurrentField, speedColor, type CurrentFieldFrame } from '../layers/currentField'
 import { featureForEntry } from '../knowledge/feature'
 import type { KnowledgeEntry, Position } from '../knowledge/types'
 import { moveTool, queryTool, selectTool } from '../tools/builtin'
@@ -31,7 +32,7 @@ interface FlatLayer {
   title: string
   visible: boolean
   color: string
-  kind: 'graticule' | 'plates' | 'knowledge' | 'terrain' | 'events' | 'lines' | 'currents'
+  kind: 'graticule' | 'plates' | 'knowledge' | 'terrain' | 'events' | 'lines' | 'currents' | 'field'
   group?: string
   source?: string
   license?: string
@@ -43,6 +44,7 @@ interface FlatLayer {
   eventColor?: (index: number) => string
   eventRadius?: (index: number) => number
   lineData?: Array<{ points: number[]; color: string; feature: MapFeature; label?: string; major?: boolean }>
+  fieldFrame?: CurrentFieldFrame
   loader?: () => Promise<void>
   loaded?: boolean
   loading?: boolean
@@ -334,6 +336,23 @@ export class FlatMapApp implements MapBackend {
     }
     this.layers.set('currents', currentLayer)
 
+    const fieldLayer: FlatLayer = {
+      id: 'current-field',
+      title: 'HYCOM 流场',
+      visible: false,
+      color: '#64d3c0',
+      kind: 'field',
+      group: '海洋',
+      source: 'HYCOM ESPC-D-V02 全球 1/12° 表层流场，降采样至 0.48°',
+      license: 'NOAA HYCOM / NRL, public domain',
+      updated: '2026-12-14 12Z',
+      count: 1,
+    }
+    fieldLayer.loader = async () => {
+      fieldLayer.fieldFrame = await loadCurrentField()
+    }
+    this.layers.set('current-field', fieldLayer)
+
     this.host = {
       pick: (x, y) => this.pick(x, y),
       describePlace: (point) => this.describePlace(point),
@@ -570,6 +589,7 @@ export class FlatMapApp implements MapBackend {
     this.drawGraticule(ctx, scale)
     this.drawPlates(ctx, scale)
     this.drawLineLayers(ctx, scale)
+    this.drawField(ctx, scale)
     this.drawKnowledge(ctx, scale)
     this.drawEvents(ctx)
     this.drawShade(ctx, scale)
@@ -1005,6 +1025,44 @@ export class FlatMapApp implements MapBackend {
       ctx.globalAlpha = 1
       if (isCurrent) this.drawCurrentLabels(ctx, layer, scale, labelBoxes)
     }
+  }
+
+  private drawField(ctx: CanvasRenderingContext2D, scale: number): void {
+    const layer = this.layers.get('current-field')
+    if (!layer?.visible || !layer.fieldFrame) return
+    const step = 56
+    ctx.lineCap = 'round'
+    ctx.lineWidth = 1.4
+    ctx.globalAlpha = 0.82
+    for (let screenY = 28; screenY < this.height - 20; screenY += step) {
+      for (let screenX = 24; screenX < this.width - 20; screenX += step) {
+        const lon = normalizeLon(this.view.lon + (screenX - this.width / 2) / scale)
+        const lat = this.view.lat - (screenY - this.height / 2) / scale
+        if (lat < -85 || lat > 85) continue
+        const sample = sampleCurrentField(layer.fieldFrame, lon, lat)
+        if (!sample || sample.speed < 0.04) continue
+        const length = Math.min(22, 8 + sample.speed * 9)
+        const dx = sample.u / sample.speed
+        const dy = -sample.v / sample.speed
+        const ex = screenX + dx * length
+        const ey = screenY + dy * length
+        const color = speedColor(sample.speed)
+        ctx.strokeStyle = color
+        ctx.fillStyle = color
+        ctx.beginPath()
+        ctx.moveTo(screenX, screenY)
+        ctx.lineTo(ex, ey)
+        ctx.stroke()
+        const angle = Math.atan2(ey - screenY, ex - screenX)
+        ctx.beginPath()
+        ctx.moveTo(ex, ey)
+        ctx.lineTo(ex - 4 * Math.cos(angle - Math.PI / 6), ey - 4 * Math.sin(angle - Math.PI / 6))
+        ctx.lineTo(ex - 4 * Math.cos(angle + Math.PI / 6), ey - 4 * Math.sin(angle + Math.PI / 6))
+        ctx.closePath()
+        ctx.fill()
+      }
+    }
+    ctx.globalAlpha = 1
   }
 
   private drawKnowledge(ctx: CanvasRenderingContext2D, scale: number): void {

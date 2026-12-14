@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "source": "HYCOM ESPC-D-V02 global 1/12° analysis/forecast, surface",
+  "provider": "NOAA HYCOM / NRL",
+  "license": "NOAA public domain",
+  "time": "2026-12-14T12:00:00Z",
+  "latest": "2026-12-14T12:00:00Z",
+  "frame": "hycom-2026-12-14.bin",
+  "level": {
+    "id": "global_0.48",
+    "bbox": [
+      -180,
+      -80,
+      180,
+      89.92
+    ],
+    "nx": 750,
+    "ny": 355,
+    "lon0": -180.0,
+    "lat0": -80.0,
+    "dlon": 0.48000002607643527,
+    "dlat": 0.47999999482752914,
+    "scale": 0.001,
+    "offset": 0,
+    "missing": -32768,
+    "uUnit": "m/s",
+    "vUnit": "m/s"
+  },
+  "note": "HYCOM ESPC-D-V02 model analysis/forecast, surface 0 m; not an observation.",
+  "times": [
+    "2026-12-14T12:00:00Z"
+  ]
+}
