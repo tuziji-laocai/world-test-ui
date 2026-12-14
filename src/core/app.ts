@@ -281,8 +281,8 @@ export class GlobeApp implements MapBackend {
     }
   }
 
-  listLayers(): Array<{ id: string; title: string; visible: boolean; color?: string; count?: number; group?: string; source?: string; license?: string; updated?: string; loading?: boolean }> {
-    return [...this.layers.values()].map(({ plugin, visible, loading }) => ({
+  listLayers(): Array<{ id: string; title: string; visible: boolean; color?: string; count?: number; group?: string; source?: string; license?: string; updated?: string; loading?: boolean; times?: string[]; time?: string }> {
+    return [...this.layers.values()].map(({ plugin, instance, visible, loading }) => ({
       id: plugin.id,
       title: plugin.title,
       visible,
@@ -293,6 +293,8 @@ export class GlobeApp implements MapBackend {
       license: plugin.license,
       updated: plugin.updated,
       loading,
+      times: instance.getTimes?.(),
+      time: instance.getTime?.(),
     }))
   }
 
@@ -313,6 +315,24 @@ export class GlobeApp implements MapBackend {
           this.rebuildPickables()
           this.events.emit('layers:change', { id, loading: false })
         })
+    }
+  }
+
+  setLayerTime(id: string, time: string): void {
+    const layer = this.layers.get(id)
+    if (!layer) return
+    const result = layer.instance.setTime?.(time)
+    if (result && typeof (result as Promise<void>).then === 'function') {
+      layer.loading = true
+      this.events.emit('layers:change', { id, loading: true })
+      void (result as Promise<void>)
+        .catch((error) => console.error(`[layer] ${id} failed to change time`, error))
+        .finally(() => {
+          layer.loading = false
+          this.events.emit('layers:change', { id, loading: false })
+        })
+    } else {
+      this.events.emit('layers:change', { id, loading: false })
     }
   }
 

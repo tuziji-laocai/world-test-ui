@@ -11,7 +11,7 @@ const binPath = fileURLToPath(new URL('../public/current-field/hycom-2026-12-14.
 const buffer = readFileSync(binPath)
 const cells = manifest.level.nx * manifest.level.ny
 const all = new Int16Array(buffer.buffer, buffer.byteOffset, buffer.byteLength / 2)
-const frame = { manifest, u: all.subarray(0, cells), v: all.subarray(cells, cells * 2) }
+const frame = { manifest, time: manifest.time, u: all.subarray(0, cells), v: all.subarray(cells, cells * 2) }
 
 describe('HYCOM current field', () => {
   it('ships a global quantised U/V field', () => {
@@ -19,6 +19,8 @@ describe('HYCOM current field', () => {
     expect(manifest.level.nx).toBe(750)
     expect(manifest.level.ny).toBe(355)
     expect(manifest.time).toMatch(/^2026-12-14/)
+    expect(manifest.times).toHaveLength(5)
+    expect(Object.keys(manifest.frames ?? {})).toHaveLength(5)
   })
 
   it('samples known ocean points', () => {

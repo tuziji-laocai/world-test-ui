@@ -14,6 +14,8 @@ export interface LayerSummary {
   license?: string
   updated?: string
   loading?: boolean
+  times?: string[]
+  time?: string
 }
 
 /**
@@ -28,6 +30,7 @@ export interface MapBackend {
   setTool(id: string): void
   listLayers(): LayerSummary[]
   setLayerVisible(id: string, visible: boolean): void
+  setLayerTime?(id: string, time: string): void
   setSelection(point: LonLat | null): void
   highlightPlate(id: string | null): void
   showDetails(details: DetailsModel): void

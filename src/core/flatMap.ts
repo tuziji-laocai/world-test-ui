@@ -45,6 +45,9 @@ interface FlatLayer {
   eventRadius?: (index: number) => number
   lineData?: Array<{ points: number[]; color: string; feature: MapFeature; label?: string; major?: boolean }>
   fieldFrame?: CurrentFieldFrame
+  fieldFrames?: Map<string, CurrentFieldFrame>
+  times?: string[]
+  time?: string
   loader?: () => Promise<void>
   loaded?: boolean
   loading?: boolean
@@ -349,7 +352,11 @@ export class FlatMapApp implements MapBackend {
       count: 1,
     }
     fieldLayer.loader = async () => {
-      fieldLayer.fieldFrame = await loadCurrentField()
+      const frame = await loadCurrentField()
+      fieldLayer.fieldFrame = frame
+      fieldLayer.times = frame.manifest.times ?? (frame.manifest.frames ? Object.keys(frame.manifest.frames) : [frame.manifest.time])
+      fieldLayer.time = frame.time
+      fieldLayer.fieldFrames = new Map([[frame.time, frame]])
     }
     this.layers.set('current-field', fieldLayer)
 
@@ -416,6 +423,8 @@ export class FlatMapApp implements MapBackend {
       color: layer.color,
       count: layer.count,
       loading: layer.loading,
+      times: layer.times,
+      time: layer.time,
       group: layer.group,
       source: layer.source,
       license: layer.license,
@@ -446,6 +455,30 @@ export class FlatMapApp implements MapBackend {
       this.events.emit('layers:change', { id: layer.id, loading: false })
       this.scheduleDraw()
     }
+  }
+
+  setLayerTime(id: string, time: string): void {
+    const layer = this.layers.get(id)
+    if (!layer || layer.kind !== 'field' || layer.time === time) return
+    layer.loading = true
+    this.events.emit('layers:change', { id, loading: true })
+    void (async () => {
+      try {
+        const cached = layer.fieldFrames?.get(time)
+        const frame = cached ?? (await loadCurrentField(time))
+        layer.fieldFrame = frame
+        layer.time = frame.time
+        if (!layer.fieldFrames) layer.fieldFrames = new Map()
+        layer.fieldFrames.set(frame.time, frame)
+        layer.times = frame.manifest.times ?? (frame.manifest.frames ? Object.keys(frame.manifest.frames) : [frame.manifest.time])
+      } catch (error) {
+        console.error(`[layer] ${id} failed to change time`, error)
+      } finally {
+        layer.loading = false
+        this.events.emit('layers:change', { id, loading: false })
+        this.scheduleDraw()
+      }
+    })()
   }
 
   setSelection(point: LonLat | null): void {

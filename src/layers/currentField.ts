@@ -26,6 +26,7 @@ export interface CurrentFieldManifest {
   time: string
   latest: string
   times?: string[]
+  frames?: Record<string, string>
   frame: string
   level: CurrentFieldLevel
   note?: string
@@ -33,13 +34,14 @@ export interface CurrentFieldManifest {
 
 export interface CurrentFieldFrame {
   manifest: CurrentFieldManifest
+  time: string
   u: Int16Array
   v: Int16Array
 }
 
 export interface CurrentFieldSource {
   loadManifest(): Promise<CurrentFieldManifest>
-  loadFrame(manifest?: CurrentFieldManifest): Promise<CurrentFieldFrame>
+  loadFrame(manifest?: CurrentFieldManifest, time?: string): Promise<CurrentFieldFrame>
 }
 
 const envBase = (import.meta.env.VITE_CURRENTS_BASE as string | undefined)?.trim()
@@ -65,9 +67,11 @@ export function createHttpCurrentFieldSource(base: string): CurrentFieldSource {
       }
       return manifestPromise
     },
-    async loadFrame(manifest) {
+    async loadFrame(manifest, time) {
       const current = manifest ?? (await this.loadManifest())
-      const frameUrl = new URL(current.frame, manifestUrl)
+      const targetTime = time ?? current.time
+      const frameName = current.frames?.[targetTime] ?? current.frame
+      const frameUrl = new URL(frameName, manifestUrl)
       const response = await fetch(frameUrl.href)
       if (!response.ok) throw new Error(`current-field binary ${response.status}`)
       const buffer = await response.arrayBuffer()
@@ -78,6 +82,7 @@ export function createHttpCurrentFieldSource(base: string): CurrentFieldSource {
       }
       return {
         manifest: current,
+        time: targetTime,
         u: all.subarray(0, cells),
         v: all.subarray(cells, cells * 2),
       }
@@ -87,9 +92,9 @@ export function createHttpCurrentFieldSource(base: string): CurrentFieldSource {
 
 export const currentFieldSource = createHttpCurrentFieldSource(currentFieldBase)
 
-export async function loadCurrentField(): Promise<CurrentFieldFrame> {
+export async function loadCurrentField(time?: string): Promise<CurrentFieldFrame> {
   const manifest = await currentFieldSource.loadManifest()
-  return currentFieldSource.loadFrame(manifest)
+  return currentFieldSource.loadFrame(manifest, time)
 }
 
 export interface CurrentSample {
@@ -179,8 +184,12 @@ export function createCurrentFieldLayer(options: FieldLayerOptions = {}): LayerP
     defaultVisible: false,
     create() {
       const group = new THREE.Group()
+      let manifest: CurrentFieldManifest | null = null
+      let times: string[] = []
+      let currentTime = ''
       let loaded = false
       let loading: Promise<void> | null = null
+      const frameCache = new Map<string, CurrentFieldFrame>()
       let shaft: THREE.LineSegments | null = null
       let shaftGeometry: THREE.BufferGeometry | null = null
       let shaftMaterial: THREE.LineBasicMaterial | null = null
@@ -189,74 +198,106 @@ export function createCurrentFieldLayer(options: FieldLayerOptions = {}): LayerP
       let headMaterial: THREE.MeshBasicMaterial | null = null
       let instance: LayerInstance
 
+      const clearArrows = (): void => {
+        if (shaft) {
+          group.remove(shaft)
+          shaftGeometry?.dispose()
+          shaftMaterial?.dispose()
+          shaft = null
+          shaftGeometry = null
+          shaftMaterial = null
+        }
+        if (heads) {
+          group.remove(heads)
+          headGeometry?.dispose()
+          headMaterial?.dispose()
+          heads = null
+          headGeometry = null
+          headMaterial = null
+        }
+      }
+
+      const build = (frame: CurrentFieldFrame): void => {
+        clearArrows()
+        const positions: number[] = []
+        const colors: number[] = []
+        const matrices: THREE.Matrix4[] = []
+        const arrowColors: string[] = []
+        const up = new THREE.Vector3(0, 1, 0)
+        const matrix = new THREE.Matrix4()
+        const scale = new THREE.Vector3(1, 1, 1)
+        for (let lat = -70; lat <= 80; lat += 10) {
+          for (let lon = -180; lon < 180; lon += 10) {
+            const sample = sampleCurrentField(frame, lon, lat)
+            if (!sample || sample.speed < 0.04) continue
+            const { normal, east, north } = tangentBasis(lon, lat)
+            const direction = east
+              .clone()
+              .multiplyScalar(sample.u)
+              .add(north.clone().multiplyScalar(sample.v))
+            if (direction.lengthSq() < 1e-8) continue
+            direction.normalize()
+            const origin = normal.clone().multiplyScalar(1.018)
+            const length = Math.min(0.055, 0.012 + sample.speed * 0.032)
+            const end = origin.clone().addScaledVector(direction, length)
+            const color = speedColor(sample.speed)
+            const c = new THREE.Color(color)
+            positions.push(origin.x, origin.y, origin.z, end.x, end.y, end.z)
+            colors.push(c.r, c.g, c.b, c.r, c.g, c.b)
+            const quaternion = new THREE.Quaternion().setFromUnitVectors(up, direction)
+            matrix.compose(end, quaternion, scale)
+            matrices.push(matrix.clone())
+            arrowColors.push(color)
+          }
+        }
+        shaftGeometry = new THREE.BufferGeometry()
+        shaftGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+        shaftGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+        shaftMaterial = new THREE.LineBasicMaterial({
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.85,
+          depthWrite: false,
+        })
+        shaft = new THREE.LineSegments(shaftGeometry, shaftMaterial)
+        shaft.renderOrder = 6
+        group.add(shaft)
+
+        headGeometry = new THREE.ConeGeometry(0.0045, 0.014, 5)
+        headMaterial = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.95, depthWrite: false })
+        heads = new THREE.InstancedMesh(headGeometry, headMaterial, matrices.length)
+        const color = new THREE.Color()
+        matrices.forEach((m, index) => {
+          heads!.setMatrixAt(index, m)
+          color.set(arrowColors[index])
+          heads!.setColorAt(index, color)
+        })
+        heads.instanceMatrix.needsUpdate = true
+        if (heads.instanceColor) heads.instanceColor.needsUpdate = true
+        heads.renderOrder = 7
+        group.add(heads)
+        instance.pickables = []
+        loaded = true
+      }
+
+      const loadFrame = async (time?: string): Promise<void> => {
+        if (!manifest) manifest = await source.loadManifest()
+        times = manifest.times ?? (manifest.frames ? Object.keys(manifest.frames) : [manifest.time])
+        const target = time ?? (currentTime || manifest.time)
+        if (!times.includes(target)) throw new Error(`current-field time ${target} not in manifest`)
+        currentTime = target
+        let frame = frameCache.get(target)
+        if (!frame) {
+          frame = await source.loadFrame(manifest, target)
+          frameCache.set(target, frame)
+        }
+        build(frame)
+      }
+
       const load = async (): Promise<void> => {
         if (loaded) return
         if (loading) return loading
-        loading = (async () => {
-          const frame = await source.loadFrame()
-          const { nx, ny } = frame.manifest.level
-          const positions: number[] = []
-          const colors: number[] = []
-          const matrices: THREE.Matrix4[] = []
-          const arrowColors: string[] = []
-          const up = new THREE.Vector3(0, 1, 0)
-          const matrix = new THREE.Matrix4()
-          const scale = new THREE.Vector3(1, 1, 1)
-          for (let lat = -70; lat <= 80; lat += 10) {
-            for (let lon = -180; lon < 180; lon += 10) {
-              const sample = sampleCurrentField(frame, lon, lat)
-              if (!sample || sample.speed < 0.04) continue
-              const { normal, east, north } = tangentBasis(lon, lat)
-              const direction = east
-                .clone()
-                .multiplyScalar(sample.u)
-                .add(north.clone().multiplyScalar(sample.v))
-              if (direction.lengthSq() < 1e-8) continue
-              direction.normalize()
-              const origin = normal.clone().multiplyScalar(1.018)
-              const length = Math.min(0.055, 0.012 + sample.speed * 0.032)
-              const end = origin.clone().addScaledVector(direction, length)
-              const color = speedColor(sample.speed)
-              const c = new THREE.Color(color)
-              positions.push(origin.x, origin.y, origin.z, end.x, end.y, end.z)
-              colors.push(c.r, c.g, c.b, c.r, c.g, c.b)
-              const quaternion = new THREE.Quaternion().setFromUnitVectors(up, direction)
-              matrix.compose(end, quaternion, scale)
-              matrices.push(matrix.clone())
-              arrowColors.push(color)
-            }
-          }
-          void nx
-          void ny
-          shaftGeometry = new THREE.BufferGeometry()
-          shaftGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
-          shaftGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
-          shaftMaterial = new THREE.LineBasicMaterial({
-            vertexColors: true,
-            transparent: true,
-            opacity: 0.85,
-            depthWrite: false,
-          })
-          shaft = new THREE.LineSegments(shaftGeometry, shaftMaterial)
-          shaft.renderOrder = 6
-          group.add(shaft)
-
-          headGeometry = new THREE.ConeGeometry(0.0045, 0.014, 5)
-          headMaterial = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.95, depthWrite: false })
-          heads = new THREE.InstancedMesh(headGeometry, headMaterial, matrices.length)
-          const color = new THREE.Color()
-          matrices.forEach((m, index) => {
-            heads!.setMatrixAt(index, m)
-            color.set(arrowColors[index])
-            heads!.setColorAt(index, color)
-          })
-          heads.instanceMatrix.needsUpdate = true
-          if (heads.instanceColor) heads.instanceColor.needsUpdate = true
-          heads.renderOrder = 7
-          group.add(heads)
-          instance.pickables = []
-          loaded = true
-        })().finally(() => {
+        loading = loadFrame().finally(() => {
           loading = null
         })
         return loading
@@ -269,13 +310,17 @@ export function createCurrentFieldLayer(options: FieldLayerOptions = {}): LayerP
           if (visible) return load()
           return undefined
         },
+        getTimes() {
+          return times
+        },
+        getTime() {
+          return currentTime
+        },
+        setTime(time) {
+          return loadFrame(time)
+        },
         dispose() {
-          if (shaft) group.remove(shaft)
-          if (heads) group.remove(heads)
-          shaftGeometry?.dispose()
-          shaftMaterial?.dispose()
-          headGeometry?.dispose()
-          headMaterial?.dispose()
+          clearArrows()
         },
       }
       return instance

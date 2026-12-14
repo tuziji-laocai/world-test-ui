@@ -72,6 +72,9 @@ export interface LayerInstance {
   pickables?: THREE.Object3D[]
   /** Called when visibility changes; async layers can load data here. */
   setVisible?(visible: boolean): void | Promise<void>
+  getTimes?(): string[]
+  getTime?(): string
+  setTime?(time: string): void | Promise<void>
   dispose?(): void
 }
 

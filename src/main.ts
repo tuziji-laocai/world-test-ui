@@ -49,6 +49,13 @@ function showFatal(
   refs.stage.append(box)
 }
 
+function formatFieldTime(iso: string | undefined): string {
+  if (!iso) return ''
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return iso
+  return `${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')} ${String(date.getUTCHours()).padStart(2, '0')}Z`
+}
+
 const LAYER_GROUP_ORDER = ['底图', '构造', '自然', '海洋', '人文', '其他']
 const LAYER_CHILD_ORDER = [
   'terrain',
@@ -191,6 +198,28 @@ function renderLayerPanel(refs: LayoutRefs, app: MapBackend): void {
           item.append(count)
         }
         children.append(item)
+        if (layer.id === 'current-field' && layer.visible && layer.times && layer.times.length > 1) {
+          const timeRow = document.createElement('div')
+          timeRow.className = 'layer-time-row'
+          const timeLabel = document.createElement('span')
+          timeLabel.textContent = '数据时间'
+          const select = document.createElement('select')
+          select.className = 'layer-time-select'
+          select.disabled = Boolean(layer.loading)
+          for (const time of layer.times) {
+            const option = document.createElement('option')
+            option.value = time
+            option.textContent = formatFieldTime(time)
+            option.selected = time === layer.time
+            select.append(option)
+          }
+          select.addEventListener('change', () => {
+            app.setLayerTime?.(layer.id, select.value)
+            renderLayerPanel(refs, app)
+          })
+          timeRow.append(timeLabel, select)
+          children.append(timeRow)
+        }
       }
       section.append(children)
     }
@@ -236,7 +265,11 @@ function syncLegend(refs: LayoutRefs, app: MapBackend): void {
     items.push({ label: '0.2 m/s', className: 'field-speed-1' })
     items.push({ label: '0.5 m/s', className: 'field-speed-2' })
     items.push({ label: '1.0 m/s', className: 'field-speed-3' })
-    items.push({ label: 'HYCOM 12-14', className: 'field-time' })
+    const fieldLayer = layers.find((layer) => layer.id === 'current-field')
+    items.push({
+      label: `HYCOM ${formatFieldTime(fieldLayer?.time) || '快照'}`,
+      className: 'field-time',
+    })
   }
   if (visible('seafloor-age')) {
     items.push({ label: '0–10 Ma', className: 'age-0' })
