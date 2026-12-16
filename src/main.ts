@@ -69,15 +69,26 @@ const LAYER_CHILD_ORDER = [
   'seafloor-age',
   'currents',
   'current-field',
+  'sst-field',
   'knowledge.海洋地理',
   'knowledge.自然地理',
   'knowledge.人文地理',
 ]
 const openLayerGroups = new Set<string>(['底图'])
+let fieldPlaybackTimer: number | null = null
+let fieldPlaybackLayer: string | null = null
 let layerGroupsInitialized = false
 
 function renderLayerPanel(refs: LayoutRefs, app: MapBackend): void {
   const layers = app.listLayers()
+  if (fieldPlaybackTimer !== null && fieldPlaybackLayer) {
+    const playingLayer = layers.find((layer) => layer.id === fieldPlaybackLayer)
+    if (!playingLayer?.visible) {
+      window.clearInterval(fieldPlaybackTimer)
+      fieldPlaybackTimer = null
+      fieldPlaybackLayer = null
+    }
+  }
   refs.layersCount.textContent = String(layers.length)
   const panelScroll = refs.layersPanel.scrollTop
   const groups = new Map<string, typeof layers>()
@@ -198,7 +209,7 @@ function renderLayerPanel(refs: LayoutRefs, app: MapBackend): void {
           item.append(count)
         }
         children.append(item)
-        if (layer.id === 'current-field' && layer.visible && layer.times && layer.times.length > 1) {
+        if (layer.visible && layer.times && layer.times.length > 1) {
           const timeRow = document.createElement('div')
           timeRow.className = 'layer-time-row'
           const timeLabel = document.createElement('span')
@@ -214,10 +225,50 @@ function renderLayerPanel(refs: LayoutRefs, app: MapBackend): void {
             select.append(option)
           }
           select.addEventListener('change', () => {
+            if (fieldPlaybackTimer !== null) {
+              window.clearInterval(fieldPlaybackTimer)
+              fieldPlaybackTimer = null
+              fieldPlaybackLayer = null
+            }
             app.setLayerTime?.(layer.id, select.value)
             renderLayerPanel(refs, app)
           })
-          timeRow.append(timeLabel, select)
+          const play = document.createElement('button')
+          play.type = 'button'
+          play.className = 'layer-time-play'
+          const playing = fieldPlaybackLayer === layer.id && fieldPlaybackTimer !== null
+          play.textContent = playing ? '⏸' : '▶'
+          play.title = playing ? '暂停时间播放' : '播放时间'
+          play.addEventListener('click', () => {
+            if (fieldPlaybackTimer !== null) {
+              window.clearInterval(fieldPlaybackTimer)
+              fieldPlaybackTimer = null
+              fieldPlaybackLayer = null
+            }
+            if (playing) {
+              renderLayerPanel(refs, app)
+              return
+            }
+            const times = layer.times ?? []
+            if (times.length < 2) return
+            let index = Math.max(0, times.indexOf(layer.time ?? times[0]))
+            fieldPlaybackLayer = layer.id
+            fieldPlaybackTimer = window.setInterval(() => {
+              const current = app.listLayers().find((item) => item.id === layer.id)
+              if (!current?.visible) {
+                window.clearInterval(fieldPlaybackTimer!)
+                fieldPlaybackTimer = null
+                fieldPlaybackLayer = null
+                renderLayerPanel(refs, app)
+                return
+              }
+              index = (index + 1) % times.length
+              app.setLayerTime?.(layer.id, times[index])
+              renderLayerPanel(refs, app)
+            }, 1200)
+            renderLayerPanel(refs, app)
+          })
+          timeRow.append(timeLabel, select, play)
           children.append(timeRow)
         }
       }
@@ -268,6 +319,17 @@ function syncLegend(refs: LayoutRefs, app: MapBackend): void {
     const fieldLayer = layers.find((layer) => layer.id === 'current-field')
     items.push({
       label: `HYCOM ${formatFieldTime(fieldLayer?.time) || '快照'}`,
+      className: 'field-time',
+    })
+  }
+  if (visible('sst-field')) {
+    items.push({ label: '0°C', className: 'sst-0' })
+    items.push({ label: '10°C', className: 'sst-10' })
+    items.push({ label: '20°C', className: 'sst-20' })
+    items.push({ label: '30°C', className: 'sst-30' })
+    const sstLayer = layers.find((layer) => layer.id === 'sst-field')
+    items.push({
+      label: `SST ${formatFieldTime(sstLayer?.time) || '快照'}`,
       className: 'field-time',
     })
   }

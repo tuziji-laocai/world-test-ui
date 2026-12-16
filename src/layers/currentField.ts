@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { normalizeLon } from '../core/geo'
-import type { LayerInstance, LayerPlugin } from '../core/types'
+import type { LayerInstance, LayerPlugin, MapFeature } from '../core/types'
 
 export interface CurrentFieldLevel {
   id: string
@@ -153,6 +153,30 @@ export function speedColor(speed: number): string {
   return '#ff5c5c'
 }
 
+export function currentFieldFeature(
+  frame: CurrentFieldFrame,
+  lon: number,
+  lat: number,
+  sample: CurrentSample,
+): MapFeature {
+  const direction = ((Math.atan2(sample.u, sample.v) * 180) / Math.PI + 360) % 360
+  return {
+    id: `current-field-${frame.time}-${lon.toFixed(1)}-${lat.toFixed(1)}`,
+    lonLat: { lon, lat },
+    details: {
+      title: `表层流 ${sample.speed.toFixed(2)} m/s`,
+      kind: 'knowledge',
+      rows: [
+        { label: '流速', value: `${sample.speed.toFixed(2)} m/s` },
+        { label: '流向', value: `${direction.toFixed(0)}°（去向）` },
+        { label: '数据时间', value: frame.time.replace('T', ' ').replace(':00Z', 'Z') },
+        { label: '来源', value: 'HYCOM ESPC-D-V02' },
+      ],
+      note: 'HYCOM 模型分析/预报，不是实测观测；方向为流向。',
+    },
+  }
+}
+
 interface FieldLayerOptions {
   source?: CurrentFieldSource
 }
@@ -196,6 +220,9 @@ export function createCurrentFieldLayer(options: FieldLayerOptions = {}): LayerP
       let heads: THREE.InstancedMesh | null = null
       let headGeometry: THREE.ConeGeometry | null = null
       let headMaterial: THREE.MeshBasicMaterial | null = null
+      let pickPoints: THREE.Points | null = null
+      let pickGeometry: THREE.BufferGeometry | null = null
+      let pickMaterial: THREE.PointsMaterial | null = null
       let instance: LayerInstance
 
       const clearArrows = (): void => {
@@ -215,6 +242,14 @@ export function createCurrentFieldLayer(options: FieldLayerOptions = {}): LayerP
           headGeometry = null
           headMaterial = null
         }
+        if (pickPoints) {
+          group.remove(pickPoints)
+          pickGeometry?.dispose()
+          pickMaterial?.dispose()
+          pickPoints = null
+          pickGeometry = null
+          pickMaterial = null
+        }
       }
 
       const build = (frame: CurrentFieldFrame): void => {
@@ -223,6 +258,8 @@ export function createCurrentFieldLayer(options: FieldLayerOptions = {}): LayerP
         const colors: number[] = []
         const matrices: THREE.Matrix4[] = []
         const arrowColors: string[] = []
+        const pickPositions: number[] = []
+        const pickFeatures: MapFeature[] = []
         const up = new THREE.Vector3(0, 1, 0)
         const matrix = new THREE.Matrix4()
         const scale = new THREE.Vector3(1, 1, 1)
@@ -248,6 +285,8 @@ export function createCurrentFieldLayer(options: FieldLayerOptions = {}): LayerP
             matrix.compose(end, quaternion, scale)
             matrices.push(matrix.clone())
             arrowColors.push(color)
+            pickPositions.push(origin.x, origin.y, origin.z)
+            pickFeatures.push(currentFieldFeature(frame, lon, lat, sample))
           }
         }
         shaftGeometry = new THREE.BufferGeometry()
@@ -276,7 +315,19 @@ export function createCurrentFieldLayer(options: FieldLayerOptions = {}): LayerP
         if (heads.instanceColor) heads.instanceColor.needsUpdate = true
         heads.renderOrder = 7
         group.add(heads)
-        instance.pickables = []
+        pickGeometry = new THREE.BufferGeometry()
+        pickGeometry.setAttribute('position', new THREE.Float32BufferAttribute(pickPositions, 3))
+        pickMaterial = new THREE.PointsMaterial({
+          size: 0.03,
+          transparent: true,
+          opacity: 0,
+          depthWrite: false,
+        })
+        pickPoints = new THREE.Points(pickGeometry, pickMaterial)
+        pickPoints.userData.features = pickFeatures
+        pickPoints.renderOrder = 8
+        group.add(pickPoints)
+        instance.pickables = [pickPoints]
         loaded = true
       }
 

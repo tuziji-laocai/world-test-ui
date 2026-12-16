@@ -4,7 +4,8 @@ import { BOUNDARY_STYLES, boundaryFeature, boundaryFile } from '../plates/bounda
 import { earthquakeFeature, quakeColor, quakeRadius, volcanoFeature, loadQuakePoints, loadVolcanoPoints, QUAKE_COUNT, VOLCANO_COUNT } from '../layers/events'
 import { ageColor, ageFeature, faultColor, faultFeature, loadAgeLines, loadFaultLines, FAULT_COUNT, AGE_COUNT } from '../layers/lineData'
 import { CURRENT_COUNT, currentColor, currentFeature, loadCurrents } from '../layers/currents'
-import { loadCurrentField, sampleCurrentField, speedColor, type CurrentFieldFrame } from '../layers/currentField'
+import { currentFieldFeature, loadCurrentField, sampleCurrentField, speedColor, type CurrentFieldFrame } from '../layers/currentField'
+import { buildSstCanvas, loadSstField, type SstFrame } from '../layers/sstField'
 import { featureForEntry } from '../knowledge/feature'
 import type { KnowledgeEntry, Position } from '../knowledge/types'
 import { moveTool, queryTool, selectTool } from '../tools/builtin'
@@ -32,7 +33,7 @@ interface FlatLayer {
   title: string
   visible: boolean
   color: string
-  kind: 'graticule' | 'plates' | 'knowledge' | 'terrain' | 'events' | 'lines' | 'currents' | 'field'
+  kind: 'graticule' | 'plates' | 'knowledge' | 'terrain' | 'events' | 'lines' | 'currents' | 'field' | 'sst'
   group?: string
   source?: string
   license?: string
@@ -46,6 +47,9 @@ interface FlatLayer {
   lineData?: Array<{ points: number[]; color: string; feature: MapFeature; label?: string; major?: boolean }>
   fieldFrame?: CurrentFieldFrame
   fieldFrames?: Map<string, CurrentFieldFrame>
+  sstFrame?: SstFrame
+  sstCanvas?: HTMLCanvasElement
+  sstFrames?: Map<string, SstFrame>
   times?: string[]
   time?: string
   loader?: () => Promise<void>
@@ -360,6 +364,28 @@ export class FlatMapApp implements MapBackend {
     }
     this.layers.set('current-field', fieldLayer)
 
+    const sstLayer: FlatLayer = {
+      id: 'sst-field',
+      title: '海表温度（SST）',
+      visible: false,
+      color: '#e48f4c',
+      kind: 'sst',
+      group: '海洋',
+      source: 'NOAA OISST v2.1 daily 0.25° AVHRR-only, downsampled to 0.5°',
+      license: 'NOAA / NCEI, public domain',
+      updated: '2026-12-14 12Z',
+      count: 1,
+    }
+    sstLayer.loader = async () => {
+      const frame = await loadSstField()
+      sstLayer.sstFrame = frame
+      sstLayer.sstCanvas = buildSstCanvas(frame)
+      sstLayer.times = frame.manifest.times ?? (frame.manifest.frames ? Object.keys(frame.manifest.frames) : [frame.manifest.time])
+      sstLayer.time = frame.time
+      sstLayer.sstFrames = new Map([[frame.time, frame]])
+    }
+    this.layers.set('sst-field', sstLayer)
+
     this.host = {
       pick: (x, y) => this.pick(x, y),
       describePlace: (point) => this.describePlace(point),
@@ -459,18 +485,29 @@ export class FlatMapApp implements MapBackend {
 
   setLayerTime(id: string, time: string): void {
     const layer = this.layers.get(id)
-    if (!layer || layer.kind !== 'field' || layer.time === time) return
+    if (!layer || (layer.kind !== 'field' && layer.kind !== 'sst') || layer.time === time) return
     layer.loading = true
     this.events.emit('layers:change', { id, loading: true })
     void (async () => {
       try {
-        const cached = layer.fieldFrames?.get(time)
-        const frame = cached ?? (await loadCurrentField(time))
-        layer.fieldFrame = frame
-        layer.time = frame.time
-        if (!layer.fieldFrames) layer.fieldFrames = new Map()
-        layer.fieldFrames.set(frame.time, frame)
-        layer.times = frame.manifest.times ?? (frame.manifest.frames ? Object.keys(frame.manifest.frames) : [frame.manifest.time])
+        if (layer.kind === 'field') {
+          const cached = layer.fieldFrames?.get(time)
+          const frame = cached ?? (await loadCurrentField(time))
+          layer.fieldFrame = frame
+          layer.time = frame.time
+          if (!layer.fieldFrames) layer.fieldFrames = new Map()
+          layer.fieldFrames.set(frame.time, frame)
+          layer.times = frame.manifest.times ?? (frame.manifest.frames ? Object.keys(frame.manifest.frames) : [frame.manifest.time])
+        } else {
+          const cached = layer.sstFrames?.get(time)
+          const frame = cached ?? (await loadSstField(time))
+          layer.sstFrame = frame
+          layer.sstCanvas = buildSstCanvas(frame)
+          layer.time = frame.time
+          if (!layer.sstFrames) layer.sstFrames = new Map()
+          layer.sstFrames.set(frame.time, frame)
+          layer.times = frame.manifest.times ?? (frame.manifest.frames ? Object.keys(frame.manifest.frames) : [frame.manifest.time])
+        }
       } catch (error) {
         console.error(`[layer] ${id} failed to change time`, error)
       } finally {
@@ -618,6 +655,7 @@ export class FlatMapApp implements MapBackend {
 
     this.drawLand(ctx, scale)
     this.drawTerrain(ctx, scale)
+    this.drawSst(ctx, scale)
     this.drawPlateRegions(ctx, scale)
     this.drawGraticule(ctx, scale)
     this.drawPlates(ctx, scale)
@@ -775,6 +813,22 @@ export class FlatMapApp implements MapBackend {
       }
       ctx.globalAlpha = 1
     }
+  }
+
+  private drawSst(ctx: CanvasRenderingContext2D, scale: number): void {
+    const layer = this.layers.get('sst-field')
+    if (!layer?.visible || !layer.sstCanvas) return
+    const worldWidth = 360 * scale
+    const worldHeight = 180 * scale
+    const left = this.width / 2 + normalizeLon(-180 - this.view.lon) * scale
+    const top = this.height / 2 - (90 - this.view.lat) * scale
+    ctx.save()
+    ctx.globalAlpha = 0.58
+    ctx.imageSmoothingEnabled = true
+    for (const offset of [-worldWidth, 0, worldWidth]) {
+      ctx.drawImage(layer.sstCanvas, left + offset, top, worldWidth, worldHeight)
+    }
+    ctx.restore()
   }
 
   private drawPlateRegions(ctx: CanvasRenderingContext2D, scale: number): void {
@@ -1369,6 +1423,14 @@ export class FlatMapApp implements MapBackend {
           previousX = px
           previousY = py
         }
+      }
+    }
+
+    const currentFieldLayer = this.layers.get('current-field')
+    if (currentFieldLayer?.visible && currentFieldLayer.fieldFrame) {
+      const sample = sampleCurrentField(currentFieldLayer.fieldFrame, point.lon, point.lat)
+      if (sample && sample.speed >= 0.02) {
+        return currentFieldFeature(currentFieldLayer.fieldFrame, point.lon, point.lat, sample)
       }
     }
 

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "source": "NOAA OISST v2.1 daily 0.25° AVHRR-only, downsampled to 0.5°",
+  "provider": "NOAA/NCEI",
+  "license": "NOAA public domain",
+  "time": "2026-12-14T12:00:00Z",
+  "latest": "2026-12-14T12:00:00Z",
+  "times": [
+    "2026-12-10T12:00:00Z",
+    "2026-12-11T12:00:00Z",
+    "2026-12-12T12:00:00Z",
+    "2026-12-13T12:00:00Z",
+    "2026-12-14T12:00:00Z"
+  ],
+  "frames": {
+    "2026-12-10T12:00:00Z": "sst-2026-12-10.bin",
+    "2026-12-11T12:00:00Z": "sst-2026-12-11.bin",
+    "2026-12-12T12:00:00Z": "sst-2026-12-12.bin",
+    "2026-12-13T12:00:00Z": "sst-2026-12-13.bin",
+    "2026-12-14T12:00:00Z": "sst-2026-12-14.bin"
+  },
+  "frame": "sst-2026-12-14.bin",
+  "level": {
+    "id": "sst_0.5",
+    "bbox": [
+      -180,
+      -90,
+      180,
+      90
+    ],
+    "nx": 720,
+    "ny": 360,
+    "lon0": -179.875,
+    "lat0": -89.875,
+    "dlon": 0.5,
+    "dlat": 0.5,
+    "scale": 0.01,
+    "offset": 0,
+    "missing": -32768,
+    "unit": "°C"
+  },
+  "note": "Daily OISST analysis, preliminary files; not a real-time observation."
+}

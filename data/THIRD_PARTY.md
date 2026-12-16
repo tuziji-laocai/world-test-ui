@@ -86,3 +86,12 @@ This notice must remain with any redistribution of the files.
 - **Licence**: U.S. Government work / public domain.
 - **Changes**: surface layer sampled, downsampled to 0.48°, quantised to int16, one 2026-12-14 12Z snapshot.
 - **Disclaimer**: model analysis/forecast, not an observed current field.
+
+
+## NOAA OISST v2.1
+
+- **Used in**: `public/sst-field/`
+- **Source**: NOAA/NCEI Daily Optimum Interpolation Sea Surface Temperature (OISST) v2.1, AVHRR-only, 0.25° daily.
+- **Licence**: NOAA public domain.
+- **Changes**: downsampled to 0.5°, retained five 2026-12-10–14 daily frames, quantised to int16 (0.01°C).
+- **Disclaimer**: preliminary daily analysis, not a real-time observation.
