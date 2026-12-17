@@ -213,7 +213,12 @@ export class FlatMapApp implements MapBackend {
     for (const group of knowledgePacks.groups) {
       this.layers.set(`knowledge.${group.category}`, {
         id: `knowledge.${group.category}`,
-        title: group.category === '地勘' ? '火山地震带（示例）' : group.category,
+        title:
+          group.category === '地勘'
+            ? '火山地震带（示例）'
+            : group.category === '海洋地理'
+              ? '海洋知识（示例）'
+              : group.category,
         visible: false,
         color: group.color,
         kind: 'knowledge',

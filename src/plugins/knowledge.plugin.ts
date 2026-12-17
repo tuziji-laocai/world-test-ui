@@ -26,6 +26,7 @@ export default definePlugin({
     for (const group of knowledgePacks.groups) {
       const layer = createKnowledgeLayer(group.category, group.entries, group.color)
       if (group.category === '地勘') layer.title = '火山地震带（示例）'
+      else if (group.category === '海洋地理') layer.title = '海洋知识（示例）'
       layer.group = groupFor(group.category)
       layer.source = 'data/knowledge/*.json 示例数据包'
       app.registerLayer(layer)
